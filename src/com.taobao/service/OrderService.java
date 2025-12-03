@@ -1,0 +1,173 @@
+package com.taobao.service;
+
+import com.taobao.dao.LogisticsDao;
+import com.taobao.dao.OrderDao;
+import com.taobao.dao.OrderItemDao;
+import com.taobao.dao.ProductDao;
+import com.taobao.model.CartItem;
+import com.taobao.model.Logistics;
+import com.taobao.model.Order;
+import com.taobao.model.OrderItem;
+import com.taobao.model.Product;
+
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
+
+public class OrderService {
+
+    private final OrderDao orderDao = new OrderDao();
+    private final OrderItemDao orderItemDao = new OrderItemDao();
+    private final ProductDao productDao = new ProductDao();
+    private final LogisticsDao logisticsDao = new LogisticsDao();
+
+    public Order getByOrderNo(String orderNo) {
+        return orderDao.findByOrderNo(orderNo);
+    }
+
+    /**
+     * 根据购物车创建订单（简化：默认同一店铺）
+     */
+    public String createOrderFromCart(Long customerId, List<CartItem> cartItems, String address) {
+        if (cartItems == null || cartItems.isEmpty()) {
+            return null;
+        }
+        BigDecimal total = BigDecimal.ZERO;
+        Long shopId = null;
+        for (CartItem item : cartItems) {
+            Product p = productDao.findById(item.getProductId());
+            if (p == null) {
+                continue;
+            }
+            if (shopId == null) {
+                shopId = p.getShopId();
+            }
+            BigDecimal subtotal = p.getPrice().multiply(new BigDecimal(item.getQuantity()));
+            total = total.add(subtotal);
+        }
+        if (shopId == null) {
+            return null;
+        }
+        Order order = new Order();
+        order.setOrderNo(generateOrderNo());
+        order.setCustomerId(customerId);
+        order.setShopId(shopId);
+        order.setTotalAmount(total);
+        order.setStatus("WAIT_PAY");
+        order.setAddress(address);
+        order.setPayType("ALIPAY");
+        order.setCreateTime(new Date());
+        int rows = orderDao.save(order);
+        if (rows <= 0) {
+            return null;
+        }
+        // 保存订单明细
+        for (CartItem item : cartItems) {
+            Product p = productDao.findById(item.getProductId());
+            if (p == null) {
+                continue;
+            }
+            OrderItem oi = new OrderItem();
+            oi.setOrderId(order.getId());
+            oi.setProductId(p.getId());
+            oi.setProductName(p.getName());
+            oi.setProductPrice(p.getPrice());
+            oi.setQuantity(item.getQuantity());
+            oi.setSubtotal(p.getPrice().multiply(new BigDecimal(item.getQuantity())));
+            orderItemDao.save(oi);
+        }
+        return order.getOrderNo();
+    }
+
+    public boolean pay(String orderNo) {
+        int r1 = orderDao.updateStatus(orderNo, "PAID");
+        int r2 = orderDao.updatePayTime(orderNo);
+        return r1 > 0 && r2 > 0;
+    }
+
+    public boolean receive(String orderNo) {
+        int r1 = orderDao.updateStatus(orderNo, "RECEIVED");
+        int r2 = orderDao.updateReceiveTime(orderNo);
+        return r1 > 0 && r2 > 0;
+    }
+
+    public boolean ship(String orderNo, String company, String trackingNo) {
+        Order order = orderDao.findByOrderNo(orderNo);
+        if (order == null) {
+            return false;
+        }
+        Logistics logistics = logisticsDao.findByOrderId(order.getId());
+        if (logistics == null) {
+            logistics = new Logistics();
+            logistics.setOrderId(order.getId());
+            logistics.setCompany(company);
+            logistics.setTrackingNo(trackingNo);
+            logistics.setStatus("IN_TRANSIT");
+            logisticsDao.save(logistics);
+        } else {
+            logisticsDao.updateStatus(order.getId(), "IN_TRANSIT");
+        }
+        return orderDao.updateShipInfo(orderNo) > 0;
+    }
+
+    public Logistics getLogistics(Long orderId) {
+        return logisticsDao.findByOrderId(orderId);
+    }
+
+    public List<Order> listCustomerOrders(Long customerId) {
+        try {
+            ResultSet rs = orderDao.listByCustomer(customerId);
+            List<Order> list = new ArrayList<>();
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+            rs.getStatement().getConnection().close();
+            return list;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+    public List<Order> listShopOrders(Long shopId) {
+        try {
+            ResultSet rs = orderDao.listByShop(shopId);
+            List<Order> list = new ArrayList<>();
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+            rs.getStatement().getConnection().close();
+            return list;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+    private String generateOrderNo() {
+        return System.currentTimeMillis() + UUID.randomUUID().toString().substring(0, 6);
+    }
+
+    private Order mapRow(ResultSet rs) throws SQLException {
+        Order o = new Order();
+        o.setId(rs.getLong("id"));
+        o.setOrderNo(rs.getString("order_no"));
+        o.setCustomerId(rs.getLong("customer_id"));
+        o.setShopId(rs.getLong("shop_id"));
+        o.setTotalAmount(rs.getBigDecimal("total_amount"));
+        o.setStatus(rs.getString("status"));
+        o.setAddress(rs.getString("address"));
+        o.setPayType(rs.getString("pay_type"));
+        o.setCreateTime(rs.getTimestamp("create_time"));
+        o.setPayTime(rs.getTimestamp("pay_time"));
+        o.setShipTime(rs.getTimestamp("ship_time"));
+        o.setReceiveTime(rs.getTimestamp("receive_time"));
+        return o;
+    }
+}
+
+
