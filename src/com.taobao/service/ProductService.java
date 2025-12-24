@@ -26,6 +26,14 @@ public class ProductService {
         return productDao.findByShop(shopId);
     }
 
+    public List<Product> listByShopWithPage(Long shopId, int page, int pageSize) {
+        return productDao.findByShopWithPage(shopId, page, pageSize);
+    }
+
+    public int countByShop(Long shopId) {
+        return productDao.countByShop(shopId);
+    }
+
     public List<Product> listByCategory(Long categoryId) {
         return productDao.findByCategory(categoryId);
     }

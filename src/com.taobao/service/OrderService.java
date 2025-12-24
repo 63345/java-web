@@ -100,6 +100,10 @@ public class OrderService {
         if (order == null) {
             return false;
         }
+        // 订单状态机：只有已支付的订单可以发货
+        if (!"PAID".equals(order.getStatus())) {
+            return false;
+        }
         Logistics logistics = logisticsDao.findByOrderId(order.getId());
         if (logistics == null) {
             logistics = new Logistics();
@@ -112,6 +116,18 @@ public class OrderService {
             logisticsDao.updateStatus(order.getId(), "IN_TRANSIT");
         }
         return orderDao.updateShipInfo(orderNo) > 0;
+    }
+
+    public boolean refund(String orderNo) {
+        Order order = orderDao.findByOrderNo(orderNo);
+        if (order == null) {
+            return false;
+        }
+        // 订单状态机：只有已支付或已发货的订单可以退款
+        if ("PAID".equals(order.getStatus()) || "SHIPPED".equals(order.getStatus())) {
+            return orderDao.updateStatus(orderNo, "CANCELLED") > 0;
+        }
+        return false;
     }
 
     public Logistics getLogistics(Long orderId) {

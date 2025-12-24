@@ -75,6 +75,45 @@ public class ProductDao {
     }
 
     /**
+     * 分页查询店铺商品
+     */
+    public List<Product> findByShopWithPage(Long shopId, int page, int pageSize) {
+        String sql = "SELECT * FROM product WHERE shop_id = ? ORDER BY create_time DESC LIMIT ? OFFSET ?";
+        List<Product> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, shopId);
+            ps.setInt(2, pageSize);
+            ps.setInt(3, (page - 1) * pageSize);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    /**
+     * 获取店铺商品总数
+     */
+    public int countByShop(Long shopId) {
+        String sql = "SELECT COUNT(*) as total FROM product WHERE shop_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, shopId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("total");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    /**
      * 按分类查询在售商品
      */
     public List<Product> findByCategory(Long categoryId) {

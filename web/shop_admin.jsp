@@ -1,13 +1,18 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ page import="com.taobao.model.User" %>
+<%@ page import="com.taobao.service.CategoryService" %>
+<%@ page import="com.taobao.model.Category" %>
 <%
     User currentUser = (User) session.getAttribute("currentUser");
-    // 只允许SHOP角色访问店铺管理
     if (currentUser == null || !"SHOP".equals(currentUser.getRole())) {
         response.sendRedirect("login.jsp");
         return;
     }
+    CategoryService categoryService = new CategoryService();
+    java.util.List<Category> categories = categoryService.listAll();
+    request.setAttribute("categories", categories);
 %>
 <!DOCTYPE html>
 <html>
@@ -15,7 +20,31 @@
     <title>店铺后台</title>
     <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0/dist/css/bootstrap.min.css" 
           onerror="this.onerror=null; this.href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'">
-    <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.17.1/standard/ckeditor.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.17.1/standard/ckeditor.js" 
+            onerror="loadCKEditorFallback()"></script>
+    <script>
+        function loadCKEditorFallback() {
+            var script = document.createElement('script');
+            script.src = 'https://cdn.ckeditor.com/4.17.1/standard/ckeditor.js';
+            script.onerror = function() {
+                console.warn('CKEditor加载失败，将使用普通textarea');
+            };
+            document.head.appendChild(script);
+        }
+    </script>
+    <style>
+        .stat-card {
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
 </head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
@@ -33,100 +62,502 @@
 </nav>
 <div class="container mt-4">
     <h3>店铺后台 - ${shop.name}</h3>
-    <p>状态：${shop.status}</p>
+    <p>状态：<span class="badge ${shop.status == 'NORMAL' ? 'bg-success' : shop.status == 'PENDING' ? 'bg-warning' : 'bg-danger'}">${shop.status}</span></p>
     
-    <div class="card mb-4">
+    <!-- 统计报表 -->
+    <c:if test="${not empty statistics}">
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="text-muted">总销售额</div>
+                    <div class="stat-value">￥${statistics.totalSales}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="text-muted">订单总数</div>
+                    <div class="stat-value">${statistics.totalOrders}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="text-muted">商品总数</div>
+                    <div class="stat-value">${statistics.totalProducts}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="text-muted">待处理订单</div>
+                    <div class="stat-value">${statistics.pendingOrders}</div>
+                </div>
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="text-muted">在售商品</div>
+                    <div class="stat-value">${statistics.onSaleProducts}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="text-muted">近30天销售额</div>
+                    <div class="stat-value">￥${statistics.recent30DaysSales}</div>
+                </div>
+            </div>
+        </div>
+    </c:if>
+    
+    <!-- 店铺信息管理 -->
+    <c:if test="${not empty param.error}">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <c:choose>
+                <c:when test="${param.error == 'update_failed'}">店铺信息更新失败，请重试</c:when>
+                <c:when test="${param.error == 'create_failed'}">商品创建失败，请重试</c:when>
+                <c:when test="${param.error == 'status_update_failed'}">商品状态更新失败，请重试</c:when>
+                <c:when test="${param.error == 'stock_update_failed'}">库存更新失败，请重试</c:when>
+                <c:when test="${param.error == 'product_not_found'}">商品不存在或不属于您的店铺</c:when>
+                <c:when test="${param.error == 'invalid_stock'}">库存数量无效</c:when>
+                <c:otherwise>操作失败，请重试</c:otherwise>
+            </c:choose>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
+    <c:if test="${not empty param.msg}">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <c:choose>
+                <c:when test="${param.msg == 'shop_updated'}">店铺信息更新成功</c:when>
+                <c:when test="${param.msg == 'status_updated'}">商品状态更新成功</c:when>
+                <c:when test="${param.msg == 'stock_updated'}">库存更新成功</c:when>
+                <c:otherwise>操作成功</c:otherwise>
+            </c:choose>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
+    <div class="card mb-4" id="shop-info">
         <div class="card-header">
             <h5>店铺信息管理</h5>
         </div>
         <div class="card-body">
-            <form method="post" action="shop-admin">
+            <form method="post" action="shop-admin" enctype="multipart/form-data">
                 <input type="hidden" name="action" value="updateShop">
-                <div class="mb-3">
-                    <label class="form-label">店铺名称</label>
-                    <input type="text" name="name" class="form-control" value="${shop.name}" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">店铺描述</label>
-                    <textarea name="description" class="form-control" rows="3" required>${shop.description}</textarea>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">店铺Logo URL</label>
-                    <input type="text" name="logo" class="form-control" value="${shop.logo}" placeholder="输入图片URL">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">店铺名称</label>
+                            <input type="text" name="name" class="form-control" value="${shop.name}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">店铺描述</label>
+                            <textarea name="description" id="shopDescEditor" class="form-control" rows="5" required>${shop.description}</textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">店铺Logo</label>
+                            <div class="input-group">
+                                <input type="text" name="logo" id="logoUrl" class="form-control" value="${shop.logo}" placeholder="Logo URL">
+                                <input type="file" id="logoFile" class="form-control" accept="image/*">
+                                <button class="btn btn-outline-secondary" type="button" onclick="uploadLogo()">上传Logo</button>
+                            </div>
+                            <c:if test="${not empty shop.logo}">
+                                <c:set var="logoUrl" value="${shop.logo}"/>
+                                <c:if test="${fn:contains(logoUrl, 'via.placeholder.com') or fn:contains(logoUrl, 'placeholder')}">
+                                    <div class="text-muted mt-2">请上传店铺Logo</div>
+                                </c:if>
+                                <c:if test="${not fn:contains(logoUrl, 'via.placeholder.com') and not fn:contains(logoUrl, 'placeholder')}">
+                                    <img src="${shop.logo}" alt="Logo" class="img-thumbnail mt-2" style="max-width: 150px;" 
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                    <div style="display:none;" class="text-danger mt-2">图片加载失败，请检查URL</div>
+                                </c:if>
+                            </c:if>
+                        </div>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary">更新店铺信息</button>
             </form>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-6">
-            <h4>新增商品</h4>
-            <form method="post" action="shop-admin">
-                <input type="hidden" name="action" value="createProduct">
-                <div class="mb-2">
-                    <label>商品名称</label>
-                    <input type="text" name="name" class="form-control" required>
-                </div>
-                <div class="mb-2">
-                    <label>价格</label>
-                    <input type="number" name="price" step="0.01" class="form-control" required>
-                </div>
-                <div class="mb-2">
-                    <label>库存</label>
-                    <input type="number" name="stock" class="form-control" required>
-                </div>
-                <div class="mb-2">
-                    <label>主图 URL</label>
-                    <div class="input-group">
-                        <input type="text" name="mainImage" id="mainImage" class="form-control">
-                        <input type="file" id="imageFile" class="form-control">
-                        <button class="btn btn-outline-secondary" type="button" onclick="uploadImage()">上传</button>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label>描述</label>
-                    <textarea name="description" id="descEditor" class="form-control"></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary">上架</button>
-            </form>
+    <!-- 商品管理 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>商品管理</h5>
         </div>
-        <div class="col-md-6">
-            <h4>现有商品</h4>
-            <c:forEach var="p" items="${products}">
-                <div class="border p-2 mb-2">
-                    <strong>${p.name}</strong> ￥${p.price} 库存：${p.stock} 状态：${p.status}
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="productTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link ${param.tab != 'products' ? 'active' : ''}" id="add-product-tab" data-bs-toggle="tab" data-bs-target="#add-product" type="button">新增商品</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link ${param.tab == 'products' ? 'active' : ''}" id="list-product-tab" data-bs-toggle="tab" data-bs-target="#list-product" type="button">商品列表</button>
+                </li>
+            </ul>
+            <div class="tab-content" id="productTabContent">
+                <!-- 新增商品 -->
+                <div class="tab-pane fade ${param.tab != 'products' ? 'show active' : ''}" id="add-product" role="tabpanel">
+                    <form method="post" action="shop-admin" class="mt-3" id="createProductForm">
+                        <input type="hidden" name="action" value="createProduct">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">商品名称 <span class="text-danger">*</span></label>
+                                    <input type="text" name="name" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">商品分类</label>
+                                    <select name="categoryId" class="form-select">
+                                        <option value="0">未分类</option>
+                                        <c:forEach var="cat" items="${categories}">
+                                            <option value="${cat.id}">${cat.name}</option>
+                                        </c:forEach>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">价格 <span class="text-danger">*</span></label>
+                                    <input type="number" name="price" step="0.01" class="form-control" required min="0">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">库存 <span class="text-danger">*</span></label>
+                                    <input type="number" name="stock" class="form-control" required min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">主图</label>
+                                    <div class="input-group">
+                                        <input type="text" name="mainImage" id="mainImage" class="form-control" placeholder="图片URL">
+                                        <input type="file" id="imageFile" class="form-control" accept="image/*">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="uploadImage()">上传图片</button>
+                                    </div>
+                                    <div id="imagePreview" class="mt-2"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">商品描述</label>
+                                    <textarea name="description" id="descEditor" class="form-control" rows="8"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" onclick="return validateProductForm()">上架商品</button>
+                    </form>
+                </div>
+                <!-- 商品列表 -->
+                <div class="tab-pane fade ${param.tab == 'products' ? 'show active' : ''}" id="list-product" role="tabpanel">
+                    <div class="table-responsive mt-3">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>商品名称</th>
+                                    <th>图片</th>
+                                    <th>价格</th>
+                                    <th>库存</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <c:if test="${empty products}">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">暂无商品</td>
+                                    </tr>
+                                </c:if>
+                                <c:forEach var="p" items="${products}">
+                                    <tr>
+                                        <td>${p.id}</td>
+                                        <td>${p.name}</td>
+                                        <td>
+                                            <c:if test="${not empty p.mainImage}">
+                                                <c:set var="imageUrl" value="${p.mainImage}"/>
+                                                <c:if test="${fn:contains(imageUrl, 'via.placeholder.com') or fn:contains(imageUrl, 'placeholder')}">
+                                                    <span class="text-muted">占位图</span>
+                                                </c:if>
+                                                <c:if test="${not fn:contains(imageUrl, 'via.placeholder.com') and not fn:contains(imageUrl, 'placeholder')}">
+                                                    <img src="${p.mainImage}" alt="${p.name}" class="img-thumbnail" style="max-width: 60px; max-height: 60px;" 
+                                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                                    <span style="display:none;" class="text-muted">加载失败</span>
+                                                </c:if>
+                                            </c:if>
+                                            <c:if test="${empty p.mainImage}">
+                                                <span class="text-muted">无图片</span>
+                                            </c:if>
+                                        </td>
+                                        <td>￥${p.price}</td>
+                                        <td>
+                                            <form method="post" action="shop-admin" class="d-inline">
+                                                <input type="hidden" name="action" value="updateStock">
+                                                <input type="hidden" name="productId" value="${p.id}">
+                                                <div class="input-group input-group-sm" style="width: 120px;">
+                                                    <input type="number" name="stock" class="form-control" value="${p.stock}" min="0" required>
+                                                    <button type="submit" class="btn btn-outline-secondary btn-sm">更新</button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <span class="badge ${p.status == 'ON_SALE' ? 'bg-success' : 'bg-secondary'}">${p.status == 'ON_SALE' ? '在售' : '下架'}</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <form method="post" action="shop-admin" class="d-inline">
+                                                    <input type="hidden" name="action" value="changeProductStatus">
+                                                    <input type="hidden" name="productId" value="${p.id}">
+                                                    <input type="hidden" name="status" value="${p.status == 'ON_SALE' ? 'OFF_SHELF' : 'ON_SALE'}">
+                                                    <button type="submit" class="btn btn-${p.status == 'ON_SALE' ? 'warning' : 'success'} btn-sm" onclick="return confirm('确定要${p.status == 'ON_SALE' ? '下架' : '上架'}该商品吗？')">
+                                                        ${p.status == 'ON_SALE' ? '下架' : '上架'}
+                                                    </button>
+                                                </form>
+                                                <button type="button" class="btn btn-primary btn-sm" onclick="editProduct(${p.id}, '${fn:replace(p.name, "'", "\\'")}', ${p.price}, ${p.stock}, '${fn:replace(fn:replace(p.description, "'", "\\'"), "\"", "&quot;")}', '${p.mainImage}', '${p.status}', ${p.categoryId != null ? p.categoryId : 0})">编辑</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- 分页 -->
+                    <c:if test="${totalPages > 1}">
+                        <nav aria-label="商品列表分页">
+                            <ul class="pagination justify-content-center mt-3">
+                                <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+                                    <a class="page-link" href="shop-admin?tab=products&page=${currentPage - 1}">上一页</a>
+                                </li>
+                                <c:forEach var="i" begin="1" end="${totalPages}">
+                                    <c:if test="${i == 1 || i == totalPages || (i >= currentPage - 2 && i <= currentPage + 2)}">
+                                        <li class="page-item ${i == currentPage ? 'active' : ''}">
+                                            <a class="page-link" href="shop-admin?tab=products&page=${i}">${i}</a>
+                                        </li>
+                                    </c:if>
+                                    <c:if test="${i == currentPage - 3 || i == currentPage + 3}">
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    </c:if>
+                                </c:forEach>
+                                <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" href="shop-admin?tab=products&page=${currentPage + 1}">下一页</a>
+                                </li>
+                            </ul>
+                        </nav>
+                        <div class="text-center text-muted">
+                            共 ${totalProducts} 条记录，第 ${currentPage}/${totalPages} 页
+                        </div>
+                    </c:if>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品编辑模态框 -->
+    <div class="modal fade" id="editProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">编辑商品</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="shop-admin">
+                    <input type="hidden" name="action" value="updateProduct">
+                    <input type="hidden" name="productId" id="editProductId">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">商品名称</label>
+                                    <input type="text" name="name" id="editProductName" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">商品分类</label>
+                                    <select name="categoryId" id="editCategoryId" class="form-select">
+                                        <option value="0">未分类</option>
+                                        <c:forEach var="cat" items="${categories}">
+                                            <option value="${cat.id}">${cat.name}</option>
+                                        </c:forEach>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">价格</label>
+                                    <input type="number" name="price" id="editProductPrice" step="0.01" class="form-control" required min="0">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">库存</label>
+                                    <input type="number" name="stock" id="editProductStock" class="form-control" required min="0">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">状态</label>
+                                    <select name="status" id="editProductStatus" class="form-select">
+                                        <option value="ON_SALE">在售</option>
+                                        <option value="OFF_SHELF">下架</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">主图</label>
+                                    <div class="input-group">
+                                        <input type="text" name="mainImage" id="editMainImage" class="form-control">
+                                        <input type="file" id="editImageFile" class="form-control" accept="image/*">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="uploadEditImage()">上传</button>
+                                    </div>
+                                    <div id="editImagePreview" class="mt-2"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">商品描述</label>
+                                    <textarea name="description" id="editDescEditor" class="form-control" rows="8"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary">保存修改</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 订单管理 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>订单管理</h5>
+        </div>
+        <div class="card-body">
+            <c:if test="${empty orders}">
+                <p class="text-muted">暂无订单</p>
+            </c:if>
+            <c:forEach var="order" items="${orders}">
+                <div class="border rounded p-3 mb-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div><strong>订单号：</strong>${order.orderNo}</div>
+                            <div><strong>金额：</strong>￥${order.totalAmount}</div>
+                            <div><strong>状态：</strong>
+                                <span class="badge 
+                                    ${order.status == 'WAIT_PAY' ? 'bg-secondary' : ''}
+                                    ${order.status == 'PAID' ? 'bg-primary' : ''}
+                                    ${order.status == 'SHIPPED' ? 'bg-info' : ''}
+                                    ${order.status == 'RECEIVED' ? 'bg-success' : ''}
+                                    ${order.status == 'CANCELLED' ? 'bg-danger' : ''}
+                                    ${order.status == 'COMMENTED' ? 'bg-success' : ''}">
+                                    ${order.status}
+                                </span>
+                            </div>
+                            <div><strong>地址：</strong>${order.address}</div>
+                            <div><strong>创建时间：</strong>${order.createTime}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <c:if test="${order.status == 'PAID'}">
+                                <form method="post" action="shop-admin" class="mb-2">
+                                    <input type="hidden" name="action" value="ship">
+                                    <input type="hidden" name="orderNo" value="${order.orderNo}">
+                                    <div class="row g-2">
+                                        <div class="col-md-5">
+                                            <input type="text" name="company" class="form-control form-control-sm" placeholder="物流公司" required>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" name="trackingNo" class="form-control form-control-sm" placeholder="运单号" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="submit" class="btn btn-success btn-sm w-100">发货</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </c:if>
+                            <c:if test="${order.status == 'PAID' || order.status == 'SHIPPED'}">
+                                <form method="post" action="shop-admin" class="d-inline">
+                                    <input type="hidden" name="action" value="refund">
+                                    <input type="hidden" name="orderNo" value="${order.orderNo}">
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('确定要退款吗？')">退款</button>
+                                </form>
+                            </c:if>
+                        </div>
+                    </div>
                 </div>
             </c:forEach>
         </div>
     </div>
-
-    <h4 class="mt-4">订单管理</h4>
-    <c:forEach var="order" items="${orders}">
-        <div class="border rounded p-3 mb-3">
-            <div>订单号：${order.orderNo}</div>
-            <div>金额：￥${order.totalAmount}</div>
-            <div>状态：${order.status}</div>
-            <c:if test="${order.status == 'PAID'}">
-                <form method="post" action="shop-admin" class="row g-2 mt-2">
-                    <input type="hidden" name="action" value="ship">
-                    <input type="hidden" name="orderNo" value="${order.orderNo}">
-                    <div class="col-md-4">
-                        <input type="text" name="company" class="form-control" placeholder="物流公司" required>
-                    </div>
-                    <div class="col-md-4">
-                        <input type="text" name="trackingNo" class="form-control" placeholder="运单号" required>
-                    </div>
-                    <div class="col-md-4">
-                        <button type="submit" class="btn btn-success">发货</button>
-                    </div>
-                </form>
-            </c:if>
-        </div>
-    </c:forEach>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    CKEDITOR.replace('descEditor');
+    // 初始化CKEditor - 延迟加载，确保CKEditor已加载
+    let descEditor, shopDescEditor, editDescEditor;
+    
+    function initCKEditor() {
+        if (typeof CKEDITOR !== 'undefined') {
+            try {
+                if (document.getElementById('descEditor')) {
+                    descEditor = CKEDITOR.replace('descEditor');
+                }
+                if (document.getElementById('shopDescEditor')) {
+                    shopDescEditor = CKEDITOR.replace('shopDescEditor');
+                }
+            } catch (e) {
+                console.warn('CKEditor初始化失败，将使用普通textarea:', e);
+            }
+        } else {
+            // 如果CKEditor未加载，延迟重试
+            setTimeout(initCKEditor, 100);
+        }
+    }
+    
+    // 页面加载完成后初始化
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCKEditor);
+    } else {
+        initCKEditor();
+    }
+    
+    // 上传Logo
+    function uploadLogo() {
+        const fileInput = document.getElementById('logoFile');
+        if (!fileInput.files.length) {
+            alert('请选择文件');
+            return;
+        }
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        fetch('upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('上传失败');
+            }
+            return res.text();
+        })
+        .then(url => {
+            if (url && url !== 'fail') {
+                document.getElementById('logoUrl').value = url;
+                // 显示预览
+                const preview = document.querySelector('#shop-info .img-thumbnail');
+                if (preview) {
+                    preview.src = url;
+                    preview.style.display = 'block';
+                } else {
+                    const logoDiv = document.querySelector('#shop-info .mb-3:has(#logoUrl)');
+                    if (logoDiv) {
+                        const img = document.createElement('img');
+                        img.src = url;
+                        img.className = 'img-thumbnail mt-2';
+                        img.style.maxWidth = '150px';
+                        img.onerror = function() { this.style.display = 'none'; };
+                        logoDiv.appendChild(img);
+                    }
+                }
+                alert('上传成功');
+            } else {
+                alert('上传失败');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('上传失败：' + err.message);
+        });
+    }
+    
+    // 上传商品图片
     function uploadImage() {
         const fileInput = document.getElementById('imageFile');
         if (!fileInput.files.length) {
@@ -135,14 +566,165 @@
         }
         const formData = new FormData();
         formData.append('file', fileInput.files[0]);
-        fetch('upload', {method: 'POST', body: formData})
-            .then(res => res.text())
-            .then(url => {
+        fetch('upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('上传失败');
+            }
+            return res.text();
+        })
+        .then(url => {
+            if (url && url !== 'fail') {
                 document.getElementById('mainImage').value = url;
+                const preview = document.getElementById('imagePreview');
+                if (preview) {
+                    preview.innerHTML = '<img src="' + url + '" class="img-thumbnail" style="max-width: 200px;" onerror="this.style.display=\'none\'">';
+                }
                 alert('上传成功');
-            }).catch(() => alert('上传失败'));
+            } else {
+                alert('上传失败');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('上传失败：' + err.message);
+        });
     }
+    
+    // 验证商品表单
+    function validateProductForm() {
+        const name = document.querySelector('#createProductForm input[name="name"]').value;
+        const price = document.querySelector('#createProductForm input[name="price"]').value;
+        const stock = document.querySelector('#createProductForm input[name="stock"]').value;
+        if (!name || !price || !stock) {
+            alert('请填写完整的商品信息');
+            return false;
+        }
+        return true;
+    }
+    
+    // 编辑商品
+    function editProduct(id, name, price, stock, description, mainImage, status, categoryId) {
+        document.getElementById('editProductId').value = id;
+        document.getElementById('editProductName').value = name || '';
+        document.getElementById('editProductPrice').value = price || 0;
+        document.getElementById('editProductStock').value = stock || 0;
+        document.getElementById('editMainImage').value = mainImage || '';
+        document.getElementById('editProductStatus').value = status || 'ON_SALE';
+        document.getElementById('editCategoryId').value = categoryId || 0;
+        const preview = document.getElementById('editImagePreview');
+        if (preview) {
+            if (mainImage) {
+                preview.innerHTML = '<img src="' + mainImage + '" class="img-thumbnail" style="max-width: 200px;" onerror="this.style.display=\'none\'">';
+            } else {
+                preview.innerHTML = '';
+            }
+        }
+        if (typeof CKEDITOR !== 'undefined') {
+            if (!editDescEditor) {
+                try {
+                    editDescEditor = CKEDITOR.replace('editDescEditor');
+                } catch (e) {
+                    console.warn('CKEditor初始化失败:', e);
+                }
+            }
+            if (editDescEditor) {
+                editDescEditor.setData(description || '');
+            }
+        }
+        const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
+        modal.show();
+    }
+    
+    // 上传编辑图片
+    function uploadEditImage() {
+        const fileInput = document.getElementById('editImageFile');
+        if (!fileInput.files.length) {
+            alert('请选择文件');
+            return;
+        }
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        fetch('upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('上传失败');
+            }
+            return res.text();
+        })
+        .then(url => {
+            if (url && url !== 'fail') {
+                document.getElementById('editMainImage').value = url;
+                const preview = document.getElementById('editImagePreview');
+                if (preview) {
+                    preview.innerHTML = '<img src="' + url + '" class="img-thumbnail" style="max-width: 200px;" onerror="this.style.display=\'none\'">';
+                }
+                alert('上传成功');
+            } else {
+                alert('上传失败');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('上传失败：' + err.message);
+        });
+    }
+    
+    // 页面加载时根据tab参数切换标签
+    window.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        const page = urlParams.get('page');
+        
+        if (tab === 'products') {
+            const listTab = document.getElementById('list-product-tab');
+            const listPane = document.getElementById('list-product');
+            const addTab = document.getElementById('add-product-tab');
+            const addPane = document.getElementById('add-product');
+            
+            if (listTab && listPane && addTab && addPane) {
+                // 移除active类
+                addTab.classList.remove('active');
+                addPane.classList.remove('show', 'active');
+                // 添加active类
+                listTab.classList.add('active');
+                listPane.classList.add('show', 'active');
+            }
+            
+            // 如果有分页参数，跳转到对应页面
+            if (page) {
+                setTimeout(function() {
+                    const pageLinks = document.querySelectorAll('.pagination a[href*="page=' + page + '"]');
+                    if (pageLinks.length > 0) {
+                        pageLinks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 300);
+            }
+        } else if (tab === 'shop') {
+            // 滚动到店铺信息区域
+            setTimeout(function() {
+                const shopInfo = document.getElementById('shop-info');
+                if (shopInfo) {
+                    shopInfo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
+        }
+        
+        // 自动关闭成功/错误提示（5秒后）
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+    });
 </script>
 </body>
 </html>
-
