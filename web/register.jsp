@@ -25,6 +25,13 @@
                     <label class="form-label">邮箱</label>
                     <input type="email" name="email" class="form-control">
                 </div>
+                <div class="mb-3">
+                    <label class="form-label">注册类型</label>
+                    <select name="role" class="form-select">
+                        <option value="CUSTOMER">顾客</option>
+                        <option value="SHOP">店铺</option>
+                    </select>
+                </div>
                 <div class="mb-3 text-danger">
                     ${msg}
                 </div>

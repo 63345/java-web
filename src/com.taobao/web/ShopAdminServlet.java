@@ -29,11 +29,29 @@ public class ShopAdminServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession();
         User currentUser = (User) session.getAttribute("currentUser");
-        if (currentUser == null || !"SHOP".equals(currentUser.getRole())) {
+        // 检查登录状态
+        if (currentUser == null) {
             resp.sendRedirect(req.getContextPath() + "/login.jsp");
             return;
         }
+        // 只允许SHOP角色访问店铺管理
+        String role = currentUser.getRole();
+        if (!"SHOP".equals(role)) {
+            // 如果不是SHOP角色，根据角色跳转到对应页面
+            if ("ADMIN".equals(role)) {
+                resp.sendRedirect(req.getContextPath() + "/admin");
+            } else {
+                // CUSTOMER或其他角色：跳转到首页
+                resp.sendRedirect(req.getContextPath() + "/index.jsp");
+            }
+            return;
+        }
         Shop shop = shopService.getShopByOwner(currentUser.getId());
+        // 如果没有店铺，跳转到创建店铺页面
+        if (shop == null) {
+            resp.sendRedirect(req.getContextPath() + "/shop?action=create");
+            return;
+        }
         List<Product> products = productService.listByShop(shop.getId());
         List<Order> orders = orderService.listShopOrders(shop.getId());
         req.setAttribute("shop", shop);
@@ -51,12 +69,18 @@ public class ShopAdminServlet extends HttpServlet {
             updateProduct(req, resp);
         } else if ("ship".equals(action)) {
             shipOrder(req, resp);
+        } else if ("updateShop".equals(action)) {
+            updateShop(req, resp);
         }
     }
 
     private void createProduct(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession();
         User currentUser = (User) session.getAttribute("currentUser");
+        if (currentUser == null || !"SHOP".equals(currentUser.getRole())) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            return;
+        }
         Shop shop = shopService.getShopByOwner(currentUser.getId());
         Product product = new Product();
         product.setShopId(shop.getId());
@@ -74,6 +98,10 @@ public class ShopAdminServlet extends HttpServlet {
     private void updateProduct(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession();
         User currentUser = (User) session.getAttribute("currentUser");
+        if (currentUser == null || !"SHOP".equals(currentUser.getRole())) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            return;
+        }
         Shop shop = shopService.getShopByOwner(currentUser.getId());
         Product product = new Product();
         product.setId(Long.parseLong(req.getParameter("productId")));
@@ -94,6 +122,25 @@ public class ShopAdminServlet extends HttpServlet {
         String company = req.getParameter("company");
         String trackingNo = req.getParameter("trackingNo");
         orderService.ship(orderNo, company, trackingNo);
+        resp.sendRedirect(req.getContextPath() + "/shop-admin");
+    }
+
+    private void updateShop(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
+        if (currentUser == null || !"SHOP".equals(currentUser.getRole())) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            return;
+        }
+        Shop shop = shopService.getShopByOwner(currentUser.getId());
+        if (shop == null) {
+            resp.sendRedirect(req.getContextPath() + "/shop-admin");
+            return;
+        }
+        shop.setName(req.getParameter("name"));
+        shop.setDescription(req.getParameter("description"));
+        shop.setLogo(req.getParameter("logo"));
+        shopService.updateShopProfile(shop);
         resp.sendRedirect(req.getContextPath() + "/shop-admin");
     }
 }

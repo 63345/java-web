@@ -70,6 +70,26 @@ public class ShopDao {
         return 0;
     }
 
+    public long save(Shop shop) {
+        String sql = "INSERT INTO shop (owner_id, name, description, logo, status) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+            ps.setLong(1, shop.getOwnerId());
+            ps.setString(2, shop.getName());
+            ps.setString(3, shop.getDescription());
+            ps.setString(4, shop.getLogo());
+            ps.setString(5, shop.getStatus() != null ? shop.getStatus() : "PENDING");
+            ps.executeUpdate();
+            ResultSet rs = ps.getGeneratedKeys();
+            if (rs.next()) {
+                return rs.getLong(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
     private Shop mapRow(ResultSet rs) throws SQLException {
         Shop shop = new Shop();
         shop.setId(rs.getLong("id"));

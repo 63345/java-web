@@ -3,6 +3,7 @@
 <%@ page import="com.taobao.model.User" %>
 <%
     User currentUser = (User) session.getAttribute("currentUser");
+    // 只允许SHOP角色访问店铺管理
     if (currentUser == null || !"SHOP".equals(currentUser.getRole())) {
         response.sendRedirect("login.jsp");
         return;
@@ -17,9 +18,46 @@
     <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.17.1/standard/ckeditor.js"></script>
 </head>
 <body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="shop-admin">店铺管理</a>
+        <div class="d-flex">
+            <span class="navbar-text me-3">欢迎，<%= currentUser.getUsername() %></span>
+            <a href="index.jsp" class="btn btn-outline-secondary me-2">返回首页</a>
+            <form method="post" action="auth" class="d-inline">
+                <input type="hidden" name="action" value="logout">
+                <button type="submit" class="btn btn-outline-danger">退出</button>
+            </form>
+        </div>
+    </div>
+</nav>
 <div class="container mt-4">
     <h3>店铺后台 - ${shop.name}</h3>
     <p>状态：${shop.status}</p>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>店铺信息管理</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" action="shop-admin">
+                <input type="hidden" name="action" value="updateShop">
+                <div class="mb-3">
+                    <label class="form-label">店铺名称</label>
+                    <input type="text" name="name" class="form-control" value="${shop.name}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">店铺描述</label>
+                    <textarea name="description" class="form-control" rows="3" required>${shop.description}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">店铺Logo URL</label>
+                    <input type="text" name="logo" class="form-control" value="${shop.logo}" placeholder="输入图片URL">
+                </div>
+                <button type="submit" class="btn btn-primary">更新店铺信息</button>
+            </form>
+        </div>
+    </div>
 
     <div class="row">
         <div class="col-md-6">
@@ -105,8 +143,6 @@
             }).catch(() => alert('上传失败'));
     }
 </script>
-</body>
-</html>
 </body>
 </html>
 

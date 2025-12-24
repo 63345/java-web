@@ -35,7 +35,21 @@ public class AuthServlet extends HttpServlet {
         if (user != null) {
             HttpSession session = req.getSession();
             session.setAttribute("currentUser", user);
-            resp.sendRedirect(req.getContextPath() + "/index.jsp");
+            // 根据用户角色跳转到不同页面
+            String role = user.getRole();
+            if ("ADMIN".equals(role)) {
+                // 运营商角色：跳转到运营商后台
+                resp.sendRedirect(req.getContextPath() + "/admin");
+            } else if ("SHOP".equals(role)) {
+                // 店铺角色：跳转到店铺管理
+                resp.sendRedirect(req.getContextPath() + "/shop-admin");
+            } else if ("CUSTOMER".equals(role) || role == null) {
+                // CUSTOMER 角色：跳转到首页（顾客页面）
+                resp.sendRedirect(req.getContextPath() + "/index.jsp");
+            } else {
+                // 其他未知角色：默认跳转到首页
+                resp.sendRedirect(req.getContextPath() + "/index.jsp");
+            }
         } else {
             req.setAttribute("msg", "用户名或密码错误");
             req.getRequestDispatcher("/login.jsp").forward(req, resp);
@@ -46,11 +60,16 @@ public class AuthServlet extends HttpServlet {
         String username = req.getParameter("username");
         String password = req.getParameter("password");
         String email = req.getParameter("email");
+        String role = req.getParameter("role");
+        // 如果没有指定角色，默认为CUSTOMER
+        if (role == null || role.isEmpty()) {
+            role = "CUSTOMER";
+        }
         User user = new User();
         user.setUsername(username);
         user.setPassword(password);
         user.setEmail(email);
-        user.setRole("CUSTOMER");
+        user.setRole(role);
         user.setStatus(1);
         boolean ok = userService.register(user);
         if (ok) {

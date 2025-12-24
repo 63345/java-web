@@ -17,6 +17,19 @@
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.2/dist/echarts.min.js"></script>
 </head>
 <body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="admin">运营商后台</a>
+        <div class="d-flex">
+            <span class="navbar-text me-3">欢迎，<%= currentUser.getUsername() %></span>
+            <a href="index.jsp" class="btn btn-outline-secondary me-2">返回首页</a>
+            <form method="post" action="auth" class="d-inline">
+                <input type="hidden" name="action" value="logout">
+                <button type="submit" class="btn btn-outline-danger">退出</button>
+            </form>
+        </div>
+    </div>
+</nav>
 <div class="container mt-4">
     <h3>运营商后台</h3>
     <div class="row">

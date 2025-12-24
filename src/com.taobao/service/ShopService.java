@@ -23,6 +23,10 @@ public class ShopService {
     public List<Product> listShopProducts(Long shopId) {
         return productDao.findByShop(shopId);
     }
+
+    public long createShop(Shop shop) {
+        return shopDao.save(shop);
+    }
 }
 
 

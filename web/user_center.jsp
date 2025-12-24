@@ -3,8 +3,19 @@
 <%@ page import="com.taobao.model.User" %>
 <%
     User currentUser = (User) session.getAttribute("currentUser");
+    // 个人中心只允许CUSTOMER角色访问，不允许SHOP和ADMIN角色
     if (currentUser == null) {
         response.sendRedirect("login.jsp");
+        return;
+    }
+    String role = currentUser.getRole();
+    // 如果角色是SHOP或ADMIN，重定向到对应页面
+    if ("SHOP".equals(role)) {
+        response.sendRedirect("shop-admin");
+        return;
+    }
+    if ("ADMIN".equals(role)) {
+        response.sendRedirect("admin");
         return;
     }
 %>
@@ -17,6 +28,20 @@
     <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.17.1/standard/ckeditor.js"></script>
 </head>
 <body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="index.jsp">简易淘宝</a>
+        <div class="d-flex">
+            <span class="navbar-text me-3">欢迎，<%= currentUser.getUsername() %></span>
+            <a href="index.jsp" class="btn btn-outline-secondary me-2">返回首页</a>
+            <a href="cart" class="btn btn-outline-success me-2">购物车</a>
+            <form method="post" action="auth" class="d-inline">
+                <input type="hidden" name="action" value="logout">
+                <button type="submit" class="btn btn-outline-danger">退出</button>
+            </form>
+        </div>
+    </div>
+</nav>
 <div class="container mt-4">
     <h3>个人中心 - <%= currentUser.getUsername() %></h3>
     <h4 class="mt-4">我的订单</h4>

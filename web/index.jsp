@@ -92,8 +92,33 @@
                 } else {
             %>
             <span class="navbar-text me-3">欢迎，<%= currentUser.getUsername() %></span>
+            <%
+                String role = currentUser.getRole();
+                // 严格按角色显示对应功能
+                if ("ADMIN".equals(role)) {
+                    // 运营商角色：显示运营商后台
+            %>
+            <a href="admin" class="btn btn-outline-primary me-2">运营商后台</a>
+            <%
+                } else if ("SHOP".equals(role)) {
+                    // 店铺角色：显示店铺管理
+            %>
+            <a href="shop-admin" class="btn btn-outline-primary me-2">店铺管理</a>
+            <%
+                } else if ("CUSTOMER".equals(role) || role == null) {
+                    // 顾客角色或未设置角色：显示顾客功能（个人中心、购物车）
+            %>
             <a href="user-center" class="btn btn-outline-secondary me-2">个人中心</a>
             <a href="cart" class="btn btn-outline-success me-2">购物车</a>
+            <%
+                } else {
+                    // 其他未知角色：默认显示顾客功能
+            %>
+            <a href="user-center" class="btn btn-outline-secondary me-2">个人中心</a>
+            <a href="cart" class="btn btn-outline-success me-2">购物车</a>
+            <%
+                }
+            %>
             <form method="post" action="auth" class="d-inline">
                 <input type="hidden" name="action" value="logout">
                 <button type="submit" class="btn btn-outline-danger">退出</button>
