@@ -1,7 +1,14 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="com.taobao.model.User" %>
+<%@ page import="com.taobao.service.ProductService" %>
+<%@ page import="com.taobao.model.Product" %>
+<%@ page import="java.util.List" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%
     User currentUser = (User) session.getAttribute("currentUser");
+    ProductService productService = new ProductService();
+    List<Product> products = productService.listOnSaleProducts();
+    request.setAttribute("products", products);
 %>
 <!DOCTYPE html>
 <html>
@@ -43,7 +50,23 @@
 
 <div class="container mt-4">
     <h3>热卖商品</h3>
-    <jsp:include page="product?action=list"/>
+    <div class="row">
+        <c:if test="${empty products}">
+            <p>暂无商品。</p>
+        </c:if>
+        <c:forEach var="p" items="${products}">
+            <div class="col-md-3 mb-4">
+                <div class="card">
+                    <img src="${p.mainImage}" class="card-img-top" alt="${p.name}" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">${p.name}</h5>
+                        <p class="card-text text-danger">￥${p.price}</p>
+                        <a href="product?action=detail&id=${p.id}" class="btn btn-sm btn-primary">查看详情</a>
+                    </div>
+                </div>
+            </div>
+        </c:forEach>
+    </div>
 </div>
 </body>
 </html>
