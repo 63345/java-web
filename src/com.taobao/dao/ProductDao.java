@@ -93,6 +93,61 @@ public class ProductDao {
         return list;
     }
 
+    /**
+     * 高级搜索：支持关键词、分类、价格区间
+     * @param keyword 关键词（可为空）
+     * @param categoryId 分类ID（可为空）
+     * @param minPrice 最低价格（可为空）
+     * @param maxPrice 最高价格（可为空）
+     * @return 商品列表
+     */
+    public List<Product> advancedSearch(String keyword, Long categoryId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM product WHERE status='ON_SALE'");
+        List<Object> params = new ArrayList<>();
+
+        // 关键词搜索（在商品名称和描述中搜索）
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" AND (name LIKE ? OR description LIKE ?)");
+            String keywordPattern = "%" + keyword.trim() + "%";
+            params.add(keywordPattern);
+            params.add(keywordPattern);
+        }
+
+        // 分类筛选
+        if (categoryId != null && categoryId > 0) {
+            sql.append(" AND category_id = ?");
+            params.add(categoryId);
+        }
+
+        // 价格区间筛选
+        if (minPrice != null && minPrice.compareTo(java.math.BigDecimal.ZERO) > 0) {
+            sql.append(" AND price >= ?");
+            params.add(minPrice);
+        }
+
+        if (maxPrice != null && maxPrice.compareTo(java.math.BigDecimal.ZERO) > 0) {
+            sql.append(" AND price <= ?");
+            params.add(maxPrice);
+        }
+
+        sql.append(" ORDER BY create_time DESC");
+
+        List<Product> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     public int save(Product product) {
         String sql = "INSERT INTO product(shop_id,category_id,name,price,stock,description,main_image,status) VALUES(?,?,?,?,?,?,?,?)";
         try (Connection conn = DBUtil.getConnection();

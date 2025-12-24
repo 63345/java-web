@@ -13,7 +13,7 @@ import java.util.List;
 public class CategoryDao {
 
     public List<Category> findAll() {
-        String sql = "SELECT * FROM category ORDER BY name";
+        String sql = "SELECT * FROM category ORDER BY id";
         List<Category> list = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -47,6 +47,9 @@ public class CategoryDao {
         c.setId(rs.getLong("id"));
         c.setName(rs.getString("name"));
         c.setParentId(rs.getLong("parent_id"));
+        if (rs.wasNull()) {
+            c.setParentId(null);
+        }
         return c;
     }
 }
