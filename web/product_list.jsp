@@ -40,11 +40,62 @@
 </nav>
 <div class="container mt-4">
     <div class="row">
-        <!-- 左侧分类导航 -->
+        <!-- 左侧筛选条件 -->
         <div class="col-md-3 mb-3">
+            <!-- 搜索表单 -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white">
+                    <strong>搜索筛选</strong>
+                </div>
+                <div class="card-body">
+                    <form action="product" method="get">
+                        <input type="hidden" name="action" value="search">
+                        
+                        <!-- 关键词搜索 -->
+                        <div class="mb-3">
+                            <label for="keyword" class="form-label">关键词</label>
+                            <input type="text" class="form-control" id="keyword" name="keyword" 
+                                   value="${keyword}" placeholder="输入商品名称">
+                        </div>
+                        
+                        <!-- 分类筛选 -->
+                        <div class="mb-3">
+                            <label for="categoryId" class="form-label">商品分类</label>
+                            <select class="form-select" id="categoryId" name="categoryId">
+                                <option value="">全部分类</option>
+                                <c:forEach var="c" items="${categories}">
+                                    <option value="${c.id}" ${selectedCategoryId != null && selectedCategoryId == c.id ? 'selected' : ''}>
+                                        ${c.name}
+                                    </option>
+                                </c:forEach>
+                            </select>
+                        </div>
+                        
+                        <!-- 价格区间 -->
+                        <div class="mb-3">
+                            <label class="form-label">价格区间</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">￥</span>
+                                <input type="number" class="form-control" name="minPrice" 
+                                       value="${minPrice}" placeholder="最低价" min="0" step="0.01">
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text">￥</span>
+                                <input type="number" class="form-control" name="maxPrice" 
+                                       value="${maxPrice}" placeholder="最高价" min="0" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">搜索</button>
+                        <a href="product" class="btn btn-secondary w-100 mt-2">重置</a>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 快速分类导航 -->
             <div class="card shadow-sm">
                 <div class="card-header bg-white">
-                    <strong>商品分类</strong>
+                    <strong>快速分类</strong>
                 </div>
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item ${empty currentCategory ? 'active' : ''}">
