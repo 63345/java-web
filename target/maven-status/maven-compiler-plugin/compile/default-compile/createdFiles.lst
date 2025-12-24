@@ -15,7 +15,6 @@ com\taobao\dao\CategoryDao.class
 com\taobao\web\AuthServlet.class
 com\taobao\service\ProductService.class
 com\taobao\dao\LogisticsDao.class
-com\taobao\common\EncodingFilter.class
 com\taobao\dao\ProductDao.class
 com\taobao\model\CartItem.class
 com\taobao\dao\OrderDao.class

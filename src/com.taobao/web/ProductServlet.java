@@ -2,7 +2,7 @@ package com.taobao.web;
 
 import com.taobao.model.Category;
 import com.taobao.model.Product;
-import com.taobao.service.CategoryService;
+//import com.taobao.service.CategoryService;
 import com.taobao.service.EvaluationService;
 import com.taobao.service.ProductService;
 
@@ -19,7 +19,7 @@ public class ProductServlet extends HttpServlet {
 
     private final ProductService productService = new ProductService();
     private final EvaluationService evaluationService = new EvaluationService();
-    private final CategoryService categoryService = new CategoryService();
+//    private final CategoryService categoryService = new CategoryService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -36,8 +36,8 @@ public class ProductServlet extends HttpServlet {
     }
 
     private void fillCategories(HttpServletRequest req) {
-        List<Category> categories = categoryService.listAll();
-        req.setAttribute("categories", categories);
+//        List<Category> categories = categoryService.listAll();
+//        req.setAttribute("categories", categories);
     }
 
     private void list(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -51,10 +51,10 @@ public class ProductServlet extends HttpServlet {
         String categoryIdStr = req.getParameter("categoryId");
         Long categoryId = Long.parseLong(categoryIdStr);
         List<Product> products = productService.listByCategory(categoryId);
-        Category currentCategory = categoryService.getById(categoryId);
+//        Category currentCategory = categoryService.getById(categoryId);
         fillCategories(req);
         req.setAttribute("products", products);
-        req.setAttribute("currentCategory", currentCategory);
+//        req.setAttribute("currentCategory", currentCategory);
         req.getRequestDispatcher("/product_list.jsp").forward(req, resp);
     }
 
@@ -72,9 +72,9 @@ public class ProductServlet extends HttpServlet {
         Long id = Long.parseLong(idStr);
         Product product = productService.getById(id);
         Category category = null;
-        if (product != null && product.getCategoryId() != null && product.getCategoryId() > 0) {
-            category = categoryService.getById(product.getCategoryId());
-        }
+//        if (product != null && product.getCategoryId() != null && product.getCategoryId() > 0) {
+//            category = categoryService.getById(product.getCategoryId());
+//        }
         req.setAttribute("product", product);
         req.setAttribute("category", category);
         req.setAttribute("evaluations", evaluationService.listProductEvaluations(id));
