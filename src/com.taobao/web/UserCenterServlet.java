@@ -2,6 +2,7 @@ package com.taobao.web;
 
 import com.taobao.model.Logistics;
 import com.taobao.model.Order;
+import com.taobao.model.OrderItem;
 import com.taobao.model.User;
 import com.taobao.service.OrderService;
 
@@ -31,12 +32,16 @@ public class UserCenterServlet extends HttpServlet {
         }
         List<Order> orders = orderService.listCustomerOrders(currentUser.getId());
         Map<Long, Logistics> logisticsMap = new HashMap<>();
+        Map<Long, List<OrderItem>> orderItemsMap = new HashMap<>();
         for (Order order : orders) {
             Logistics logistics = orderService.getLogistics(order.getId());
             logisticsMap.put(order.getId(), logistics);
+            List<OrderItem> orderItems = orderService.getOrderItems(order.getId());
+            orderItemsMap.put(order.getId(), orderItems);
         }
         req.setAttribute("orders", orders);
         req.setAttribute("logisticsMap", logisticsMap);
+        req.setAttribute("orderItemsMap", orderItemsMap);
         req.getRequestDispatcher("/user_center.jsp").forward(req, resp);
     }
 }

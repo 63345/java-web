@@ -30,10 +30,11 @@ public class EvaluationServlet extends HttpServlet {
         String content = req.getParameter("content");
         boolean ok = evaluationService.addEvaluation(orderNo, productId, currentUser.getId(), stars, content);
         if (ok) {
-            resp.sendRedirect(req.getContextPath() + "/user_center.jsp?tab=orders");
+            // 评价成功后跳转到被评价商品的详情页
+            resp.sendRedirect(req.getContextPath() + "/product?action=detail&id=" + productId);
         } else {
-            req.setAttribute("msg", "评价失败");
-            req.getRequestDispatcher("/user_center.jsp").forward(req, resp);
+            // 评价失败时跳转到个人中心（通过servlet加载数据）
+            resp.sendRedirect(req.getContextPath() + "/user-center");
         }
     }
 }

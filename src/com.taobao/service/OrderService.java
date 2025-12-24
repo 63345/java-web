@@ -118,6 +118,10 @@ public class OrderService {
         return logisticsDao.findByOrderId(orderId);
     }
 
+    public List<OrderItem> getOrderItems(Long orderId) {
+        return orderItemDao.findByOrderId(orderId);
+    }
+
     public List<Order> listCustomerOrders(Long customerId) {
         try {
             ResultSet rs = orderDao.listByCustomer(customerId);

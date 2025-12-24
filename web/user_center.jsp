@@ -76,29 +76,36 @@
             </c:if>
             <c:if test="${order.status == 'RECEIVED' || order.status == 'COMMENTED'}">
                 <div class="mt-3">
-                    <form method="post" action="evaluation">
-                        <input type="hidden" name="orderNo" value="${order.orderNo}">
-                        <div class="row g-2 align-items-center">
-                            <div class="col-md-3">
-                                <input type="number" name="productId" class="form-control" placeholder="商品ID" required>
+                    <c:if test="${not empty orderItemsMap[order.id]}">
+                        <div class="mb-2"><strong>订单商品：</strong></div>
+                        <c:forEach var="item" items="${orderItemsMap[order.id]}">
+                            <div class="border rounded p-2 mb-2">
+                                <div class="mb-2">${item.productName} - ￥${item.productPrice} x ${item.quantity}</div>
+                                <form method="post" action="evaluation" class="mt-2">
+                                    <input type="hidden" name="orderNo" value="${order.orderNo}">
+                                    <input type="hidden" name="productId" value="${item.productId}">
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-md-2">
+                                            <select name="stars" class="form-select" required>
+                                                <option value="">请选择评分</option>
+                                                <option value="5">5 星</option>
+                                                <option value="4">4 星</option>
+                                                <option value="3">3 星</option>
+                                                <option value="2">2 星</option>
+                                                <option value="1">1 星</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <textarea name="content" class="form-control" placeholder="评价内容" required></textarea>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="submit" class="btn btn-outline-primary">提交评价</button>
+                                        </div>
+                                    </div>
+                                </form>
                             </div>
-                            <div class="col-md-2">
-                                <select name="stars" class="form-select">
-                                    <option value="5">5 星</option>
-                                    <option value="4">4 星</option>
-                                    <option value="3">3 星</option>
-                                    <option value="2">2 星</option>
-                                    <option value="1">1 星</option>
-                                </select>
-                            </div>
-                            <div class="col-md-5">
-                                <textarea name="content" class="form-control" placeholder="评价内容" required></textarea>
-                            </div>
-                            <div class="col-md-2">
-                                <button type="submit" class="btn btn-outline-primary">提交评价</button>
-                            </div>
-                        </div>
-                    </form>
+                        </c:forEach>
+                    </c:if>
                 </div>
             </c:if>
         </div>
