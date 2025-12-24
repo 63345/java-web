@@ -25,6 +25,10 @@ public class ProductService {
         return productDao.findByShop(shopId);
     }
 
+    public List<Product> listByCategory(Long categoryId) {
+        return productDao.findByCategory(categoryId);
+    }
+
     public boolean create(Product product) {
         return productDao.save(product) > 0;
     }

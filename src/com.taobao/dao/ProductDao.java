@@ -74,6 +74,25 @@ public class ProductDao {
         return list;
     }
 
+    /**
+     * 按分类查询在售商品
+     */
+    public List<Product> findByCategory(Long categoryId) {
+        String sql = "SELECT * FROM product WHERE status='ON_SALE' AND category_id = ? ORDER BY create_time DESC";
+        List<Product> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, categoryId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     public int save(Product product) {
         String sql = "INSERT INTO product(shop_id,category_id,name,price,stock,description,main_image,status) VALUES(?,?,?,?,?,?,?,?)";
         try (Connection conn = DBUtil.getConnection();

@@ -18,6 +18,9 @@
         </div>
         <div class="col-md-7">
             <h3><%= product.getName() %></h3>
+            <c:if test="${not empty category}">
+                <p class="text-muted">分类：${category.name}</p>
+            </c:if>
             <p class="text-danger h4">￥<%= product.getPrice() %></p>
             <p>库存：<%= product.getStock() %></p>
             <p><%= product.getDescription() %></p>
