@@ -4,12 +4,7 @@ public class Category {
     private Long id;
     private String name;
     private Long parentId;
-    private Integer productCount; // 商品数量
 
-    // 无参构造器
-    public Category() {}
-
-    // getter 和 setter
     public Long getId() {
         return id;
     }
@@ -33,12 +28,7 @@ public class Category {
     public void setParentId(Long parentId) {
         this.parentId = parentId;
     }
-
-    public Integer getProductCount() {
-        return productCount;
-    }
-
-    public void setProductCount(Integer productCount) {
-        this.productCount = productCount;
-    }
 }
+
+
+
