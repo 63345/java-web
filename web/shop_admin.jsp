@@ -696,6 +696,16 @@
         document.getElementById('editMainImage').value = mainImage || '';
         document.getElementById('editProductStatus').value = status || 'ON_SALE';
         document.getElementById('editCategoryId').value = categoryId || 0;
+
+        // 直接设置textarea内容，不使用CKEditor
+        const descTextarea = document.getElementById('editDescEditor');
+        if (descTextarea) {
+            descTextarea.value = description || '';
+            descTextarea.style.visibility = 'visible';
+            descTextarea.style.height = 'auto';
+            descTextarea.style.opacity = '1';
+        }
+
         const preview = document.getElementById('editImagePreview');
         if (preview) {
             if (mainImage) {
@@ -704,18 +714,7 @@
                 preview.innerHTML = '';
             }
         }
-        if (typeof CKEDITOR !== 'undefined') {
-            if (!editDescEditor) {
-                try {
-                    editDescEditor = CKEDITOR.replace('editDescEditor');
-                } catch (e) {
-                    console.warn('CKEditor初始化失败:', e);
-                }
-            }
-            if (editDescEditor) {
-                editDescEditor.setData(description || '');
-            }
-        }
+
         const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
         modal.show();
     }
