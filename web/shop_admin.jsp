@@ -20,8 +20,6 @@
     <title>店铺后台</title>
     <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0/dist/css/bootstrap.min.css" 
           onerror="this.onerror=null; this.href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'">
-    <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.17.1/standard/ckeditor.js" 
-            onerror="loadCKEditorFallback()"></script>
     <script>
         function loadCKEditorFallback() {
             var script = document.createElement('script');
@@ -32,6 +30,8 @@
             document.head.appendChild(script);
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.17.1/standard/ckeditor.js" 
+            onerror="loadCKEditorFallback()"></script>
     <style>
         .stat-card {
             border-left: 4px solid #007bff;
@@ -139,7 +139,7 @@
             <h5>店铺信息管理</h5>
         </div>
         <div class="card-body">
-            <form method="post" action="shop-admin" enctype="multipart/form-data">
+            <form method="post" action="shop-admin" id="updateShopForm">
                 <input type="hidden" name="action" value="updateShop">
                 <div class="row">
                     <div class="col-md-6">
@@ -174,7 +174,7 @@
                         </div>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary">更新店铺信息</button>
+                <button type="submit" class="btn btn-primary" onclick="return submitShopForm(event)">更新店铺信息</button>
             </form>
         </div>
     </div>
@@ -302,11 +302,22 @@
                                                     <input type="hidden" name="action" value="changeProductStatus">
                                                     <input type="hidden" name="productId" value="${p.id}">
                                                     <input type="hidden" name="status" value="${p.status == 'ON_SALE' ? 'OFF_SHELF' : 'ON_SALE'}">
-                                                    <button type="submit" class="btn btn-${p.status == 'ON_SALE' ? 'warning' : 'success'} btn-sm" onclick="return confirm('确定要${p.status == 'ON_SALE' ? '下架' : '上架'}该商品吗？')">
-                                                        ${p.status == 'ON_SALE' ? '下架' : '上架'}
+                                                    <c:set var="statusText" value="${p.status == 'ON_SALE' ? '下架' : '上架'}"/>
+                                                    <c:set var="statusClass" value="${p.status == 'ON_SALE' ? 'warning' : 'success'}"/>
+                                                    <button type="submit" class="btn btn-${statusClass} btn-sm" onclick="return confirm('确定要${statusText}该商品吗？')">
+                                                        ${statusText}
                                                     </button>
                                                 </form>
-                                                <button type="button" class="btn btn-primary btn-sm" onclick="editProduct(${p.id}, '${fn:replace(p.name, "'", "\\'")}', ${p.price}, ${p.stock}, '${fn:replace(fn:replace(p.description, "'", "\\'"), "\"", "&quot;")}', '${p.mainImage}', '${p.status}', ${p.categoryId != null ? p.categoryId : 0})">编辑</button>
+                                                <button type="button" class="btn btn-primary btn-sm" 
+                                                        data-product-id="${p.id}"
+                                                        data-product-name="${fn:escapeXml(p.name)}"
+                                                        data-product-price="${p.price}"
+                                                        data-product-stock="${p.stock}"
+                                                        data-product-description="${fn:escapeXml(p.description)}"
+                                                        data-product-image="${fn:escapeXml(p.mainImage)}"
+                                                        data-product-status="${p.status}"
+                                                        data-product-category="${p.categoryId != null ? p.categoryId : 0}"
+                                                        onclick="editProductFromButton(this)">编辑</button>
                                             </div>
                                         </td>
                                     </tr>
@@ -486,27 +497,60 @@
     function initCKEditor() {
         if (typeof CKEDITOR !== 'undefined') {
             try {
-                if (document.getElementById('descEditor')) {
-                    descEditor = CKEDITOR.replace('descEditor');
+                // 确保DOM元素存在后再初始化
+                const descEditorEl = document.getElementById('descEditor');
+                const shopDescEditorEl = document.getElementById('shopDescEditor');
+                
+                if (descEditorEl && !descEditor) {
+                    try {
+                        descEditor = CKEDITOR.replace('descEditor');
+                    } catch (e) {
+                        console.warn('descEditor初始化失败:', e);
+                    }
                 }
-                if (document.getElementById('shopDescEditor')) {
-                    shopDescEditor = CKEDITOR.replace('shopDescEditor');
+                if (shopDescEditorEl && !shopDescEditor) {
+                    try {
+                        shopDescEditor = CKEDITOR.replace('shopDescEditor');
+                    } catch (e) {
+                        console.warn('shopDescEditor初始化失败:', e);
+                    }
                 }
             } catch (e) {
                 console.warn('CKEditor初始化失败，将使用普通textarea:', e);
             }
         } else {
-            // 如果CKEditor未加载，延迟重试
-            setTimeout(initCKEditor, 100);
+            // 如果CKEditor未加载，延迟重试（最多重试20次，即2秒）
+            if (typeof initCKEditor.retryCount === 'undefined') {
+                initCKEditor.retryCount = 0;
+            }
+            if (initCKEditor.retryCount < 20) {
+                initCKEditor.retryCount++;
+                setTimeout(initCKEditor, 100);
+            } else {
+                console.warn('CKEditor加载超时，将使用普通textarea');
+            }
         }
     }
     
-    // 页面加载完成后初始化
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initCKEditor);
-    } else {
-        initCKEditor();
+    // 等待CKEditor脚本加载完成后再初始化
+    function waitForCKEditor() {
+        if (typeof CKEDITOR !== 'undefined') {
+            // CKEditor已加载，等待DOM准备就绪
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                    setTimeout(initCKEditor, 100);
+                });
+            } else {
+                setTimeout(initCKEditor, 100);
+            }
+        } else {
+            // CKEditor未加载，继续等待
+            setTimeout(waitForCKEditor, 100);
+        }
     }
+    
+    // 页面加载时开始等待CKEditor
+    waitForCKEditor();
     
     // 上传Logo
     function uploadLogo() {
@@ -606,6 +650,19 @@
         return true;
     }
     
+    // 从按钮获取数据并编辑商品
+    function editProductFromButton(button) {
+        const id = button.getAttribute('data-product-id');
+        const name = button.getAttribute('data-product-name');
+        const price = button.getAttribute('data-product-price');
+        const stock = button.getAttribute('data-product-stock');
+        const description = button.getAttribute('data-product-description');
+        const mainImage = button.getAttribute('data-product-image');
+        const status = button.getAttribute('data-product-status');
+        const categoryId = button.getAttribute('data-product-category');
+        editProduct(id, name, price, stock, description, mainImage, status, categoryId);
+    }
+    
     // 编辑商品
     function editProduct(id, name, price, stock, description, mainImage, status, categoryId) {
         document.getElementById('editProductId').value = id;
@@ -674,6 +731,55 @@
             console.error(err);
             alert('上传失败：' + err.message);
         });
+    }
+    
+    // 提交店铺信息表单
+    function submitShopForm(event) {
+        event.preventDefault();
+        const form = document.getElementById('updateShopForm');
+        const formData = new FormData(form);
+        
+        // 获取CKEditor内容
+        if (shopDescEditor && typeof shopDescEditor.getData === 'function') {
+            formData.set('description', shopDescEditor.getData());
+        }
+        
+        // 使用fetch提交，但需要手动处理重定向
+        fetch('shop-admin', {
+            method: 'POST',
+            body: formData,
+            redirect: 'manual' // 手动处理重定向
+        })
+        .then(res => {
+            // 检查是否是重定向响应
+            if (res.status === 302 || res.status === 301 || res.status === 303 || res.status === 307 || res.status === 308) {
+                const location = res.headers.get('Location');
+                if (location) {
+                    window.location.href = location;
+                } else {
+                    window.location.href = 'shop-admin?tab=shop';
+                }
+            } else if (res.ok) {
+                // 如果响应正常，读取内容
+                return res.text().then(text => {
+                    // 检查响应中是否包含重定向信息
+                    if (text.includes('shop_updated') || text.includes('update_failed')) {
+                        window.location.href = 'shop-admin?tab=shop&' + (text.includes('shop_updated') ? 'msg=shop_updated' : 'error=update_failed');
+                    } else {
+                        window.location.href = 'shop-admin?tab=shop';
+                    }
+                });
+            } else {
+                // 如果出错，仍然跳转
+                window.location.href = 'shop-admin?tab=shop&error=update_failed';
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('更新失败：' + err.message);
+            window.location.href = 'shop-admin?tab=shop&error=update_failed';
+        });
+        return false;
     }
     
     // 页面加载时根据tab参数切换标签

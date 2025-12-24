@@ -12,12 +12,101 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-@WebServlet("/upload")
+// 注意：此servlet的映射在web.xml中配置，以支持多个URL模式
 @MultipartConfig
 public class UploadServlet extends HttpServlet {
 
     @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // 处理图片访问请求
+        String pathInfo = req.getPathInfo();
+        String fileName;
+        
+        if (pathInfo != null && !pathInfo.equals("/")) {
+            // 如果pathInfo存在（匹配/upload/*模式），移除开头的斜杠
+            fileName = pathInfo.substring(1);
+        } else {
+            // 如果pathInfo为null（匹配/upload模式），从请求URI中提取文件名
+            String requestURI = req.getRequestURI();
+            String contextPath = req.getContextPath();
+            String servletPath = req.getServletPath();
+            
+            // 从完整URI中提取文件名
+            // 例如：/taobao-simple/upload/文件名.jpg
+            if (requestURI.startsWith(contextPath + servletPath + "/")) {
+                fileName = requestURI.substring((contextPath + servletPath + "/").length());
+            } else {
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+        }
+        
+        if (fileName == null || fileName.isEmpty()) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        
+        // URL解码文件名（处理中文等特殊字符）
+        try {
+            fileName = java.net.URLDecoder.decode(fileName, "UTF-8");
+        } catch (Exception e) {
+            // 如果解码失败，使用原始文件名
+        }
+        
+        // 安全检查：防止路径遍历攻击
+        if (fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        
+        // 获取上传目录
+        String uploadDir = getServletContext().getRealPath("/upload");
+        if (uploadDir == null) {
+            String webappPath = getServletContext().getRealPath("/");
+            if (webappPath != null) {
+                uploadDir = webappPath + "upload";
+            } else {
+                uploadDir = System.getProperty("user.dir") + File.separator + "web" + File.separator + "upload";
+            }
+        }
+        
+        File file = new File(uploadDir, fileName);
+        if (!file.exists() || !file.isFile()) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        
+        // 设置Content-Type
+        String contentType = getServletContext().getMimeType(fileName);
+        if (contentType == null) {
+            contentType = "application/octet-stream";
+        }
+        resp.setContentType(contentType);
+        
+        // 设置Content-Length
+        resp.setContentLengthLong(file.length());
+        
+        // 输出文件内容
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(file);
+             java.io.OutputStream out = resp.getOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int bytesRead;
+            while ((bytesRead = fis.read(buffer)) != -1) {
+                out.write(buffer, 0, bytesRead);
+            }
+        }
+    }
+
+    @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // POST请求只处理/upload路径，不处理/upload/*路径
+        // 如果pathInfo不为null且不是"/"，说明是/upload/*路径，返回405
+        String pathInfo = req.getPathInfo();
+        if (pathInfo != null && !pathInfo.equals("/")) {
+            resp.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+            return;
+        }
+        
         resp.setContentType("text/plain;charset=UTF-8");
         resp.setCharacterEncoding("UTF-8");
         

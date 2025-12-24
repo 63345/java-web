@@ -11,16 +11,22 @@ import com.taobao.service.ShopService;
 import java.util.Map;
 
 import javax.servlet.ServletException;
+import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import javax.servlet.http.Part;
 import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Scanner;
 
 @WebServlet("/shop-admin")
+@MultipartConfig
 public class ShopAdminServlet extends HttpServlet {
 
     private final ShopService shopService = new ShopService();
@@ -171,7 +177,7 @@ public class ShopAdminServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/shop-admin");
     }
 
-    private void updateShop(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    private void updateShop(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
         HttpSession session = req.getSession();
         User currentUser = (User) session.getAttribute("currentUser");
         if (currentUser == null || !"SHOP".equals(currentUser.getRole())) {
@@ -183,16 +189,60 @@ public class ShopAdminServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/shop-admin");
             return;
         }
-        shop.setName(req.getParameter("name"));
-        // 获取CKEditor内容
-        String description = req.getParameter("description");
+        
+        // 检查是否是multipart请求
+        String contentType = req.getContentType();
+        boolean isMultipart = contentType != null && contentType.toLowerCase().startsWith("multipart/form-data");
+        
+        String name;
+        String description;
+        String logo;
+        
+        if (isMultipart) {
+            // 处理multipart请求
+            try {
+                name = getPartValue(req, "name");
+                description = getPartValue(req, "description");
+                logo = getPartValue(req, "logo");
+            } catch (Exception e) {
+                e.printStackTrace();
+                resp.sendRedirect(req.getContextPath() + "/shop-admin?tab=shop&error=update_failed");
+                return;
+            }
+        } else {
+            // 处理普通请求
+            name = req.getParameter("name");
+            description = req.getParameter("description");
+            logo = req.getParameter("logo");
+        }
+        
+        shop.setName(name);
         shop.setDescription(description);
-        shop.setLogo(req.getParameter("logo"));
+        shop.setLogo(logo);
         boolean success = shopService.updateShopProfile(shop);
         if (success) {
             resp.sendRedirect(req.getContextPath() + "/shop-admin?tab=shop&msg=shop_updated");
         } else {
             resp.sendRedirect(req.getContextPath() + "/shop-admin?tab=shop&error=update_failed");
+        }
+    }
+    
+    /**
+     * 从multipart请求中获取参数值
+     */
+    private String getPartValue(HttpServletRequest req, String paramName) throws IOException, ServletException {
+        try {
+            Part part = req.getPart(paramName);
+            if (part == null) {
+                return null;
+            }
+            try (InputStream is = part.getInputStream();
+                 Scanner scanner = new Scanner(is, "UTF-8").useDelimiter("\\A")) {
+                return scanner.hasNext() ? scanner.next() : "";
+            }
+        } catch (Exception e) {
+            // 如果获取Part失败，尝试使用getParameter
+            return req.getParameter(paramName);
         }
     }
 
