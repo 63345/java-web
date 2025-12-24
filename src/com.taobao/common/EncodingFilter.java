@@ -1,13 +1,13 @@
 package com.taobao.common;
 
 import javax.servlet.*;
-import javax.servlet.annotation.WebFilter;
 import java.io.IOException;
 
 /**
  * 全局编码过滤器，确保请求与响应使用 UTF-8，解决 GET/POST 中文乱码问题。
+ * 注意：此过滤器已禁用，使用web.xml中配置的CharacterEncodingFilter代替
  */
-@WebFilter("/*")
+// @WebFilter("/*")  // 已禁用，使用web.xml中配置的CharacterEncodingFilter
 public class EncodingFilter implements Filter {
 
     @Override
