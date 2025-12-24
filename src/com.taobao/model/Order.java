@@ -17,6 +17,10 @@ public class Order {
     private Date shipTime;
     private Date receiveTime;
 
+    // 无参构造器
+    public Order() {}
+
+    // getter 和 setter
     public Long getId() {
         return id;
     }
@@ -113,6 +117,3 @@ public class Order {
         this.receiveTime = receiveTime;
     }
 }
-
-
-

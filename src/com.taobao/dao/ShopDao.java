@@ -101,6 +101,22 @@ public class ShopDao {
         shop.setCreateTime(rs.getTimestamp("create_time"));
         return shop;
     }
+
+    // 在 ShopDao 类中添加以下方法
+    public Shop findById(Long id) {
+        String sql = "SELECT * FROM shop WHERE id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 }
 
 
