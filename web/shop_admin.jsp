@@ -44,6 +44,28 @@
             font-weight: bold;
             color: #007bff;
         }
+        /* 防止CKEditor闪烁 */
+        .cke_loader {
+            display: none !important;
+        }
+
+        #shopDescEditor, #descEditor, #editDescEditor {
+            visibility: hidden;
+            height: 0;
+            overflow: hidden;
+        }
+
+        .cke_textarea_inline {
+            visibility: visible !important;
+            height: auto !important;
+            overflow: visible !important;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
     </style>
 </head>
 <body>
@@ -141,15 +163,17 @@
         <div class="card-body">
             <form method="post" action="shop-admin" id="updateShopForm">
                 <input type="hidden" name="action" value="updateShop">
+                <input type="hidden" name="tab" value="shop">
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">店铺名称</label>
                             <input type="text" name="name" class="form-control" value="${shop.name}" required>
                         </div>
+                        <!-- 修改店铺描述部分 -->
                         <div class="mb-3">
                             <label class="form-label">店铺描述</label>
-                            <textarea name="description" id="shopDescEditor" class="form-control" rows="5" required>${shop.description}</textarea>
+                            <textarea name="description" class="form-control" rows="5" required>${shop.description}</textarea>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -734,54 +758,57 @@
     }
     
     // 提交店铺信息表单
+    // function submitShopForm(event) {
+    //     event.preventDefault();
+    //     const form = document.getElementById('updateShopForm');
+    //     const formData = new FormData(form);
+    //
+    //     // 获取CKEditor内容
+    //     if (shopDescEditor && typeof shopDescEditor.getData === 'function') {
+    //         formData.set('description', shopDescEditor.getData());
+    //     }
+    //
+    //     // 使用fetch提交，但需要手动处理重定向
+    //     fetch('shop-admin', {
+    //         method: 'POST',
+    //         body: formData,
+    //         redirect: 'manual' // 手动处理重定向
+    //     })
+    //     .then(res => {
+    //         // 检查是否是重定向响应
+    //         if (res.status === 302 || res.status === 301 || res.status === 303 || res.status === 307 || res.status === 308) {
+    //             const location = res.headers.get('Location');
+    //             if (location) {
+    //                 window.location.href = location;
+    //             } else {
+    //                 window.location.href = 'shop-admin?tab=shop';
+    //             }
+    //         } else if (res.ok) {
+    //             // 如果响应正常，读取内容
+    //             return res.text().then(text => {
+    //                 // 检查响应中是否包含重定向信息
+    //                 if (text.includes('shop_updated') || text.includes('update_failed')) {
+    //                     window.location.href = 'shop-admin?tab=shop&' + (text.includes('shop_updated') ? 'msg=shop_updated' : 'error=update_failed');
+    //                 } else {
+    //                     window.location.href = 'shop-admin?tab=shop';
+    //                 }
+    //             });
+    //         } else {
+    //             // 如果出错，仍然跳转
+    //             window.location.href = 'shop-admin?tab=shop&error=update_failed';
+    //         }
+    //     })
+    //     .catch(err => {
+    //         console.error(err);
+    //         alert('更新失败：' + err.message);
+    //         window.location.href = 'shop-admin?tab=shop&error=update_failed';
+    //     });
+    //     return false;
+    // }
     function submitShopForm(event) {
-        event.preventDefault();
-        const form = document.getElementById('updateShopForm');
-        const formData = new FormData(form);
-        
-        // 获取CKEditor内容
-        if (shopDescEditor && typeof shopDescEditor.getData === 'function') {
-            formData.set('description', shopDescEditor.getData());
-        }
-        
-        // 使用fetch提交，但需要手动处理重定向
-        fetch('shop-admin', {
-            method: 'POST',
-            body: formData,
-            redirect: 'manual' // 手动处理重定向
-        })
-        .then(res => {
-            // 检查是否是重定向响应
-            if (res.status === 302 || res.status === 301 || res.status === 303 || res.status === 307 || res.status === 308) {
-                const location = res.headers.get('Location');
-                if (location) {
-                    window.location.href = location;
-                } else {
-                    window.location.href = 'shop-admin?tab=shop';
-                }
-            } else if (res.ok) {
-                // 如果响应正常，读取内容
-                return res.text().then(text => {
-                    // 检查响应中是否包含重定向信息
-                    if (text.includes('shop_updated') || text.includes('update_failed')) {
-                        window.location.href = 'shop-admin?tab=shop&' + (text.includes('shop_updated') ? 'msg=shop_updated' : 'error=update_failed');
-                    } else {
-                        window.location.href = 'shop-admin?tab=shop';
-                    }
-                });
-            } else {
-                // 如果出错，仍然跳转
-                window.location.href = 'shop-admin?tab=shop&error=update_failed';
-            }
-        })
-        .catch(err => {
-            console.error(err);
-            alert('更新失败：' + err.message);
-            window.location.href = 'shop-admin?tab=shop&error=update_failed';
-        });
-        return false;
+        // 直接提交，不使用fetch
+        return true; // 允许表单正常提交
     }
-    
     // 页面加载时根据tab参数切换标签
     window.addEventListener('DOMContentLoaded', function() {
         const urlParams = new URLSearchParams(window.location.search);
@@ -830,6 +857,36 @@
                 bsAlert.close();
             }, 5000);
         });
+    });
+    // 等待CKEditor完全加载
+    function waitForCKEditorAndInit() {
+        if (typeof CKEDITOR !== 'undefined') {
+            // 监听所有编辑器实例就绪
+            CKEDITOR.on('instanceReady', function(evt) {
+                const editor = evt.editor;
+                const container = editor.container;
+                if (container) {
+                    container.style.opacity = '1';
+                    container.style.transition = 'opacity 0.3s ease';
+                }
+            });
+
+            initCKEditor();
+        } else {
+            // 如果CKEditor加载失败，显示原始textarea
+            setTimeout(function() {
+                document.querySelectorAll('textarea[id$="Editor"]').forEach(el => {
+                    el.style.visibility = 'visible';
+                    el.style.height = 'auto';
+                    el.style.opacity = '1';
+                });
+            }, 2000); // 2秒后显示
+        }
+    }
+
+    // 修改页面加载逻辑
+    window.addEventListener('DOMContentLoaded', function() {
+        waitForCKEditorAndInit();
     });
 </script>
 </body>
