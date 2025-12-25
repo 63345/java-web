@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UserDao {
 
@@ -26,8 +28,25 @@ public class UserDao {
         return null;
     }
 
-    public int save(User user) {
-        String sql = "INSERT INTO user(username,password,role,email,phone,status) VALUES(?,?,?,?,?,?)";
+    // 添加 findById 方法
+    public User findById(Long id) {
+        String sql = "SELECT * FROM user WHERE id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    // 添加 update 方法
+    public int update(User user) {
+        String sql = "UPDATE user SET username=?, password=?, role=?, email=?, phone=?, status=? WHERE id=?";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, user.getUsername());
@@ -35,7 +54,88 @@ public class UserDao {
             ps.setString(3, user.getRole());
             ps.setString(4, user.getEmail());
             ps.setString(5, user.getPhone());
-            ps.setInt(6, user.getStatus() == null ? 1 : user.getStatus());
+            ps.setInt(6, user.getStatus() != null ? user.getStatus() : 1);
+            ps.setLong(7, user.getId());
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    // 添加 updateStatus 方法
+    public int updateStatus(Long userId, int status) {
+        String sql = "UPDATE user SET status = ? WHERE id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, status);
+            ps.setLong(2, userId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    // 添加 findAll 方法（用于查找所有用户）
+    public List<User> findAll() {
+        List<User> list = new ArrayList<>();
+        String sql = "SELECT * FROM user";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // 添加 search 方法
+    public List<User> search(String keyword) {
+        List<User> list = new ArrayList<>();
+        String sql = "SELECT * FROM user WHERE username LIKE ? OR email LIKE ? OR phone LIKE ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String searchPattern = "%" + keyword + "%";
+            ps.setString(1, searchPattern);
+            ps.setString(2, searchPattern);
+            ps.setString(3, searchPattern);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // 添加 delete 方法
+    public int delete(Long userId) {
+        String sql = "DELETE FROM user WHERE id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    public int save(User user) {
+        String sql = "INSERT INTO user(username,password,role,email,phone,status) VALUES(?,?,?,?,?,?)";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, user.getUsername());
+            ps.setString(2, user.getPassword());
+            ps.setString(3, user.getRole() != null ? user.getRole() : "CUSTOMER");
+            ps.setString(4, user.getEmail());
+            ps.setString(5, user.getPhone());
+            ps.setInt(6, user.getStatus() != null ? user.getStatus() : 1);
             return ps.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -56,6 +156,3 @@ public class UserDao {
         return u;
     }
 }
-
-
-

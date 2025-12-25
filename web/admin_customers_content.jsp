@@ -1,0 +1,395 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<div class="container-fluid">
+    <!-- 页面标题和搜索 -->
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <h4><i class="fas fa-users me-2"></i>顾客管理</h4>
+                <p class="text-muted mb-0">管理系统中的所有顾客，包括启用、禁用、删除等操作</p>
+            </div>
+            <div class="col-auto">
+                <div class="input-group search-box">
+                    <input type="text" class="form-control" id="searchKeyword"
+                           placeholder="搜索用户名/邮箱/手机" value="${param.keyword}">
+                    <button class="btn btn-outline-primary" type="button" onclick="searchCustomers()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">总顾客数</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.totalUsers}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">活跃顾客</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.activeUsers}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">禁用顾客</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.inactiveUsers}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-times fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">总消费额</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">￥<fmt:formatNumber value="${stats.totalAmount}" pattern="#,##0"/></div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 筛选标签 -->
+    <div class="filter-tabs mb-4">
+        <div class="btn-group" role="group">
+            <a href="admin?action=customers" class="btn ${empty param.status ? 'btn-primary' : 'btn-outline-primary'}">
+                <i class="fas fa-th me-1"></i>全部
+            </a>
+            <a href="admin?action=customers&status=active" class="btn ${param.status == 'active' ? 'btn-success' : 'btn-outline-success'}">
+                <i class="fas fa-user-check me-1"></i>活跃
+            </a>
+            <a href="admin?action=customers&status=inactive" class="btn ${param.status == 'inactive' ? 'btn-danger' : 'btn-outline-danger'}">
+                <i class="fas fa-user-times me-1"></i>禁用
+            </a>
+            <a href="admin?action=addCustomer" class="btn btn-outline-primary">
+                <i class="fas fa-user-plus me-1"></i>添加顾客
+            </a>
+        </div>
+    </div>
+
+    <!-- 顾客列表 -->
+    <div class="card shadow">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-list me-1"></i>顾客列表
+                <span class="text-muted fw-normal ms-2">(共 ${totalCount} 位顾客)</span>
+            </h6>
+            <div class="text-muted">
+                第 ${page} / ${totalPages} 页
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <c:if test="${empty customers}">
+                <div class="empty-state">
+                    <i class="fas fa-users"></i>
+                    <h5 class="mt-3">暂无顾客数据</h5>
+                    <p class="text-muted">暂时没有找到符合条件的顾客</p>
+                </div>
+            </c:if>
+
+            <c:if test="${not empty customers}">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th width="80">用户ID</th>
+                            <th>用户名</th>
+                            <th>联系方式</th>
+                            <th>状态</th>
+                            <th>消费统计</th>
+                            <th>注册时间</th>
+                            <th width="180">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <c:forEach var="customer" items="${customers}">
+                            <tr>
+                                <td class="fw-bold">#${customer.id}</td>
+                                <td>
+                                    <div class="fw-bold mb-1">${customer.username}</div>
+                                    <div class="text-muted small">
+                                        <i class="fas fa-envelope me-1"></i>${customer.email}
+                                    </div>
+                                </td>
+                                <td>
+                                    <c:if test="${not empty customer.phone}">
+                                        <div class="mb-1">
+                                            <i class="fas fa-phone me-1"></i>${customer.phone}
+                                        </div>
+                                    </c:if>
+                                </td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${customer.status == 1}">
+                                            <span class="badge bg-success">活跃</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="badge bg-danger">禁用</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <td>
+                                    <div class="mb-1">
+                                        <span>${customer.orderCount} 订单</span>
+                                    </div>
+                                    <div>
+                                        ￥<fmt:formatNumber value="${customer.totalSpent}" pattern="#,##0"/>
+                                    </div>
+                                </td>
+                                <td>
+                                    <fmt:formatDate value="${customer.createTime}" pattern="yyyy-MM-dd"/>
+                                    <br>
+                                    <small class="text-muted">
+                                        <fmt:formatDate value="${customer.createTime}" pattern="HH:mm"/>
+                                    </small>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-info btn-sm" onclick="viewCustomerDetail(${customer.id})"
+                                                title="查看详情">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+
+                                        <c:if test="${customer.status == 1}">
+                                            <button type="button" class="btn btn-danger btn-sm" onclick="disableCustomer(${customer.id})"
+                                                    title="禁用用户">
+                                                <i class="fas fa-user-times"></i>
+                                            </button>
+                                        </c:if>
+
+                                        <c:if test="${customer.status == 0}">
+                                            <button type="button" class="btn btn-success btn-sm" onclick="enableCustomer(${customer.id})"
+                                                    title="启用用户">
+                                                <i class="fas fa-user-check"></i>
+                                            </button>
+                                        </c:if>
+
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCustomer(${customer.id})"
+                                                title="删除用户">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </c:forEach>
+                        </tbody>
+                    </table>
+                </div>
+            </c:if>
+        </div>
+
+        <!-- 分页 -->
+        <c:if test="${not empty customers and totalPages > 1}">
+            <div class="card-footer">
+                <nav aria-label="顾客列表分页">
+                    <ul class="pagination justify-content-center mb-0">
+                        <li class="page-item ${page <= 1 ? 'disabled' : ''}">
+                            <a class="page-link" href="admin?action=customers&status=${param.status}&keyword=${param.keyword}&page=${page - 1}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+
+                        <c:forEach begin="1" end="${totalPages}" var="i">
+                            <c:if test="${i == 1 || i == totalPages || (i >= page - 2 && i <= page + 2)}">
+                                <li class="page-item ${i == page ? 'active' : ''}">
+                                    <a class="page-link" href="admin?action=customers&status=${param.status}&keyword=${param.keyword}&page=${i}">${i}</a>
+                                </li>
+                            </c:if>
+                            <c:if test="${i == page - 3 || i == page + 3}">
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            </c:if>
+                        </c:forEach>
+
+                        <li class="page-item ${page >= totalPages ? 'disabled' : ''}">
+                            <a class="page-link" href="admin?action=customers&status=${param.status}&keyword=${param.keyword}&page=${page + 1}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </c:if>
+    </div>
+</div>
+
+<!-- 删除确认模态框 -->
+<div class="modal fade" id="deleteCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>您确定要删除这个顾客吗？此操作无法撤销，且会删除顾客的所有相关数据。</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    警告：删除顾客将同时删除该顾客的所有订单和评价数据！
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form id="deleteCustomerForm" method="post" action="admin" style="display: inline;">
+                    <input type="hidden" name="action" value="deleteUser">
+                    <input type="hidden" name="userId" id="deleteUserId">
+                    <input type="hidden" name="redirect" value="${pageContext.request.queryString}">
+                    <button type="submit" class="btn btn-danger">确认删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 搜索顾客
+    function searchCustomers() {
+        const keyword = document.getElementById('searchKeyword').value.trim();
+        const params = new URLSearchParams(window.location.search);
+        if (keyword) {
+            params.set('keyword', keyword);
+            params.delete('page');
+        } else {
+            params.delete('keyword');
+        }
+        window.location.href = 'admin?action=customers&' + params.toString();
+    }
+
+    // 查看顾客详情
+    function viewCustomerDetail(userId) {
+        fetch('admin?action=customerDetail&userId=' + userId)
+            .then(response => response.text())
+            .then(html => {
+                const modalContent = document.getElementById('customerDetailContent');
+                if (modalContent) {
+                    modalContent.innerHTML = html;
+                    new bootstrap.Modal(document.getElementById('customerDetailModal')).show();
+                }
+            })
+            .catch(error => {
+                console.error('加载顾客详情失败:', error);
+                alert('加载顾客详情失败，请稍后重试');
+            });
+    }
+
+    // 禁用顾客
+    function disableCustomer(userId) {
+        if (confirm('确定要禁用这个顾客吗？禁用后该顾客将无法登录系统。')) {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = 'admin';
+            form.style.display = 'none';
+
+            const actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = 'userStatus';
+            form.appendChild(actionInput);
+
+            const userIdInput = document.createElement('input');
+            userIdInput.type = 'hidden';
+            userIdInput.name = 'userId';
+            userIdInput.value = userId;
+            form.appendChild(userIdInput);
+
+            const statusInput = document.createElement('input');
+            statusInput.type = 'hidden';
+            statusInput.name = 'status';
+            statusInput.value = '0';
+            form.appendChild(statusInput);
+
+            const redirectInput = document.createElement('input');
+            redirectInput.type = 'hidden';
+            redirectInput.name = 'redirect';
+            redirectInput.value = window.location.search || '?action=customers';
+            form.appendChild(redirectInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    // 启用顾客
+    function enableCustomer(userId) {
+        if (confirm('确定要启用这个顾客吗？')) {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = 'admin';
+            form.style.display = 'none';
+
+            const actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = 'userStatus';
+            form.appendChild(actionInput);
+
+            const userIdInput = document.createElement('input');
+            userIdInput.type = 'hidden';
+            userIdInput.name = 'userId';
+            userIdInput.value = userId;
+            form.appendChild(userIdInput);
+
+            const statusInput = document.createElement('input');
+            statusInput.type = 'hidden';
+            statusInput.name = 'status';
+            statusInput.value = '1';
+            form.appendChild(statusInput);
+
+            const redirectInput = document.createElement('input');
+            redirectInput.type = 'hidden';
+            redirectInput.name = 'redirect';
+            redirectInput.value = window.location.search || '?action=customers';
+            form.appendChild(redirectInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    // 删除顾客
+    function deleteCustomer(userId) {
+        document.getElementById('deleteUserId').value = userId;
+        new bootstrap.Modal(document.getElementById('deleteCustomerModal')).show();
+    }
+</script>

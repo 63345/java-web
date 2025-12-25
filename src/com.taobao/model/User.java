@@ -1,5 +1,6 @@
 package com.taobao.model;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class User {
@@ -11,6 +12,10 @@ public class User {
     private String phone;
     private Integer status;
     private Date createTime;
+
+    // 添加这些字段
+    private Integer orderCount;
+    private BigDecimal totalSpent;
 
     public Long getId() {
         return id;
@@ -75,6 +80,24 @@ public class User {
     public void setCreateTime(Date createTime) {
         this.createTime = createTime;
     }
+
+    // getters and setters
+    public Integer getOrderCount() {
+        return orderCount;
+    }
+
+    public void setOrderCount(Integer orderCount) {
+        this.orderCount = orderCount;
+    }
+
+    public BigDecimal getTotalSpent() {
+        return totalSpent;
+    }
+
+    public void setTotalSpent(BigDecimal totalSpent) {
+        this.totalSpent = totalSpent;
+    }
+
 }
 
 

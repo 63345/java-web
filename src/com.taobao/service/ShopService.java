@@ -1,40 +1,117 @@
 package com.taobao.service;
 
-import com.taobao.dao.ProductDao;
 import com.taobao.dao.ShopDao;
 import com.taobao.dao.ShopStatisticsDao;
-import com.taobao.model.Product;
+import com.taobao.dao.UserDao;
 import com.taobao.model.Shop;
+import com.taobao.model.User;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class ShopService {
-
     private final ShopDao shopDao = new ShopDao();
-    private final ProductDao productDao = new ProductDao();
-    private final ShopStatisticsDao statisticsDao = new ShopStatisticsDao();
+    private final UserDao userDao = new UserDao();
+    private final ShopStatisticsDao shopStatisticsDao = new ShopStatisticsDao();
 
-    public Shop getShopByOwner(Long ownerId) {
-        return shopDao.findByOwnerId(ownerId);
+    // 获取店铺统计信息 - ShopAdminServlet第82行调用
+    public Map<String, Object> getStatistics(Long shopId) {
+        if (shopStatisticsDao != null) {
+            return shopStatisticsDao.getStatistics(shopId);
+        }
+        // 如果没有ShopStatisticsDao，返回一个空的Map
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalSales", 0);
+        stats.put("totalOrders", 0);
+        stats.put("totalProducts", 0);
+        stats.put("onSaleProducts", 0);
+        stats.put("pendingOrders", 0);
+        stats.put("recent30DaysSales", 0);
+        return stats;
     }
 
+    // 更新店铺信息 - ShopAdminServlet第222行调用
     public boolean updateShopProfile(Shop shop) {
         return shopDao.updateProfile(shop) > 0;
     }
 
-    public List<Product> listShopProducts(Long shopId) {
-        return productDao.findByShop(shopId);
+    // 重载updateShop方法，两者功能相同
+    public boolean updateShop(Shop shop) {
+        return updateShopProfile(shop);
     }
 
+    // 获取店主对应的店铺
+    public Shop getShopByOwner(Long ownerId) {
+        return shopDao.findByOwnerId(ownerId);
+    }
+
+    // 创建店铺
     public long createShop(Shop shop) {
         return shopDao.save(shop);
     }
 
-    public Map<String, Object> getStatistics(Long shopId) {
-        return statisticsDao.getStatistics(shopId);
+    // 修改店铺状态
+    public boolean changeShopStatus(Long shopId, String status) {
+        return shopDao.updateStatus(shopId, status) > 0;
+    }
+
+    // 根据ID获取店铺
+    public Shop getShopById(Long shopId) {
+        return shopDao.findById(shopId);
+    }
+
+    // 获取所有店铺
+    public List<Shop> getAllShops() {
+        return shopDao.findAll();
+    }
+
+    // 搜索店铺
+    public List<Shop> searchShops(String keyword) {
+        return shopDao.search(keyword);
+    }
+
+    // 删除店铺
+    public boolean deleteShop(Long shopId) {
+        return shopDao.delete(shopId) > 0;
+    }
+
+    // 更新拒绝原因
+    public boolean updateRejectReason(Long shopId, String reason) {
+        return shopDao.updateRejectReason(shopId, reason) > 0;
+    }
+
+    // 获取待审核店铺
+    public List<Shop> getPendingShops() {
+        List<Shop> allShops = shopDao.findAll();
+        java.util.List<Shop> pendingShops = new java.util.ArrayList<>();
+        for (Shop shop : allShops) {
+            if ("PENDING".equals(shop.getStatus())) {
+                pendingShops.add(shop);
+            }
+        }
+        return pendingShops;
+    }
+
+    // 根据状态筛选店铺
+    public List<Shop> getShopsByStatus(String status) {
+        List<Shop> allShops = shopDao.findAll();
+        java.util.List<Shop> filteredShops = new java.util.ArrayList<>();
+        for (Shop shop : allShops) {
+            if (status.equals(shop.getStatus())) {
+                filteredShops.add(shop);
+            }
+        }
+        return filteredShops;
+    }
+
+    // 更新店铺logo
+    public boolean updateShopLogo(Long shopId, String logoUrl) {
+        Shop shop = shopDao.findById(shopId);
+        if (shop != null) {
+            shop.setLogo(logoUrl);
+            return shopDao.updateProfile(shop) > 0;
+        }
+        return false;
     }
 }
-
-
-

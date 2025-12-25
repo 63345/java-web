@@ -3,6 +3,8 @@ package com.taobao.web;
 import com.taobao.model.Shop;
 import com.taobao.model.User;
 import com.taobao.service.AdminService;
+import com.taobao.service.ShopService;
+import com.taobao.service.UserService;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -11,6 +13,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -18,6 +21,8 @@ import java.util.Map;
 public class AdminServlet extends HttpServlet {
 
     private final AdminService adminService = new AdminService();
+    private final ShopService shopService = new ShopService();
+    private final UserService userService = new UserService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -27,30 +32,661 @@ public class AdminServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/login.jsp");
             return;
         }
-        List<Shop> shops = adminService.listAllShops();
-        List<User> customers = adminService.listCustomers();
+
+        String action = req.getParameter("action");
+        if (action == null) {
+            action = "dashboard";
+        }
+
+        switch (action) {
+            case "dashboard":
+                showDashboard(req, resp);
+                break;
+            case "shops":
+                showShops(req, resp);
+                break;
+            case "shopDetail":
+                showShopDetail(req, resp);
+                break;
+            case "customers":
+                showCustomers(req, resp);
+                break;
+            case "customerDetail":
+                showCustomerDetail(req, resp);
+                break;
+            case "addCustomer":
+                showAddCustomer(req, resp);
+                break;
+            case "addShop":
+                showAddShop(req, resp);
+                break;
+            case "searchUsers":
+                searchUsers(req, resp);
+                break;
+            default:
+                showDashboard(req, resp);
+        }
+    }
+
+    private void showDashboard(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
+
         Map<String, Object> stats = adminService.loadStatistics();
-        req.setAttribute("shops", shops);
-        req.setAttribute("customers", customers);
+        List<Shop> pendingShops = adminService.listPendingShops();
+
         req.setAttribute("stats", stats);
-        req.getRequestDispatcher("/admin_dashboard.jsp").forward(req, resp);
+        req.setAttribute("pendingShops", pendingShops);
+        req.setAttribute("currentUser", currentUser);
+        req.setAttribute("title", "仪表盘");
+        req.setAttribute("active", "dashboard");
+        req.setAttribute("contentPage", "/admin_dashboard_content.jsp");
+        req.getRequestDispatcher("/admin_layout.jsp").forward(req, resp);
+    }
+
+    private void showShops(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
+
+        String status = req.getParameter("status");
+        String keyword = req.getParameter("keyword");
+
+        // 分页参数
+        int page = 1;
+        int pageSize = 10;
+        String pageStr = req.getParameter("page");
+        if (pageStr != null && !pageStr.isEmpty()) {
+            try {
+                page = Integer.parseInt(pageStr);
+                if (page < 1) page = 1;
+            } catch (NumberFormatException e) {
+                page = 1;
+            }
+        }
+
+        // 获取店铺列表
+        List<Shop> shops;
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            shops = adminService.searchShops(keyword, status);
+            req.setAttribute("keyword", keyword);
+        } else {
+            if ("pending".equals(status)) {
+                shops = adminService.listPendingShops();
+            } else if (status != null && !status.isEmpty()) {
+                shops = adminService.listShopsByStatus(status.toUpperCase());
+            } else {
+                shops = adminService.listAllShops();
+            }
+        }
+
+        // 为每个店铺添加店主信息
+        for (Shop shop : shops) {
+            Shop detailedShop = adminService.getShopWithOwner(shop.getId());
+            if (detailedShop != null) {
+                shop.setOwnerName(detailedShop.getOwnerName());
+                shop.setOwnerEmail(detailedShop.getOwnerEmail());
+                shop.setOwnerPhone(detailedShop.getOwnerPhone());
+                shop.setRejectReason(detailedShop.getRejectReason());
+            }
+        }
+
+        // 分页处理
+        int totalCount = shops.size();
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+        int start = (page - 1) * pageSize;
+        int end = Math.min(start + pageSize, totalCount);
+
+        List<Shop> pagedShops;
+        if (start < totalCount) {
+            pagedShops = shops.subList(start, end);
+        } else {
+            pagedShops = shops;
+        }
+
+        Map<String, Object> stats = adminService.loadStatistics();
+
+        req.setAttribute("shops", pagedShops);
+        req.setAttribute("stats", stats);
+        req.setAttribute("status", status);
+        req.setAttribute("currentUser", currentUser);
+        req.setAttribute("page", page);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("totalCount", totalCount);
+        req.setAttribute("title", "店铺管理");
+        req.setAttribute("active", "shops");
+        req.setAttribute("contentPage", "/admin_shops_content.jsp");
+        req.getRequestDispatcher("/admin_layout.jsp").forward(req, resp);
+    }
+
+    private void showCustomers(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
+
+        String status = req.getParameter("status");
+        String keyword = req.getParameter("keyword");
+
+        // 分页参数
+        int page = 1;
+        int pageSize = 10;
+        String pageStr = req.getParameter("page");
+        if (pageStr != null && !pageStr.isEmpty()) {
+            try {
+                page = Integer.parseInt(pageStr);
+                if (page < 1) page = 1;
+            } catch (NumberFormatException e) {
+                page = 1;
+            }
+        }
+
+        // 获取顾客列表
+        List<User> customers;
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            customers = adminService.searchCustomers(keyword);
+            req.setAttribute("keyword", keyword);
+        } else if ("active".equals(status)) {
+            customers = adminService.listCustomersByStatus(1);
+        } else if ("inactive".equals(status)) {
+            customers = adminService.listCustomersByStatus(0);
+        } else {
+            customers = adminService.listCustomers();
+        }
+
+        // 为每个顾客添加统计信息
+        for (User customer : customers) {
+            Map<String, Object> userStats = adminService.getUserStats(customer.getId());
+
+            // 设置默认值
+            customer.setOrderCount(0);
+            customer.setTotalSpent(BigDecimal.ZERO);
+
+            if (userStats != null) {
+                Object orderCountObj = userStats.get("totalOrders");
+                Object totalSpentObj = userStats.get("totalSpent");
+
+                if (orderCountObj != null) {
+                    try {
+                        customer.setOrderCount((Integer) orderCountObj);
+                    } catch (Exception e) {
+                        customer.setOrderCount(0);
+                    }
+                }
+
+                if (totalSpentObj != null) {
+                    try {
+                        if (totalSpentObj instanceof Number) {
+                            customer.setTotalSpent(new BigDecimal(totalSpentObj.toString()));
+                        } else if (totalSpentObj instanceof String) {
+                            customer.setTotalSpent(new BigDecimal((String) totalSpentObj));
+                        }
+                    } catch (Exception e) {
+                        customer.setTotalSpent(BigDecimal.ZERO);
+                    }
+                }
+            }
+        }
+
+        // 分页处理
+        int totalCount = customers.size();
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+        int start = (page - 1) * pageSize;
+        int end = Math.min(start + pageSize, totalCount);
+
+        List<User> pagedCustomers;
+        if (start < totalCount) {
+            pagedCustomers = customers.subList(start, end);
+        } else {
+            pagedCustomers = customers;
+        }
+
+        Map<String, Object> stats = adminService.loadStatistics();
+
+        req.setAttribute("customers", pagedCustomers);
+        req.setAttribute("stats", stats);
+        req.setAttribute("status", status);
+        req.setAttribute("currentUser", currentUser);
+        req.setAttribute("page", page);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("totalCount", totalCount);
+        req.setAttribute("title", "顾客管理");
+        req.setAttribute("active", "customers");
+        req.setAttribute("contentPage", "/admin_customers_content.jsp");
+        req.getRequestDispatcher("/admin_layout.jsp").forward(req, resp);
+    }
+
+    private void showShopDetail(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String shopIdStr = req.getParameter("shopId");
+        if (shopIdStr != null && !shopIdStr.trim().isEmpty()) {
+            try {
+                Long shopId = Long.parseLong(shopIdStr);
+                Shop shop = adminService.getShopWithOwner(shopId);
+                if (shop != null) {
+                    Map<String, Object> shopStats = adminService.getShopStats(shopId);
+
+                    // 生成HTML内容
+                    StringBuilder html = new StringBuilder();
+                    html.append("<div class='row'>");
+
+                    // 左侧店铺信息
+                    html.append("<div class='col-md-6'>");
+                    html.append("<div class='card mb-3'>");
+                    html.append("<div class='card-header'><h5 class='mb-0'>店铺信息</h5></div>");
+                    html.append("<div class='card-body'>");
+
+                    if (shop.getLogo() != null && !shop.getLogo().isEmpty()) {
+                        html.append("<div class='text-center mb-3'>");
+                        html.append("<img src='").append(shop.getLogo()).append("' class='img-fluid rounded' style='max-height: 200px;' alt='店铺Logo'>");
+                        html.append("</div>");
+                    }
+
+                    html.append("<table class='table table-borderless'>");
+                    html.append("<tr><th width='30%'>店铺名称:</th><td>").append(shop.getName()).append("</td></tr>");
+                    html.append("<tr><th>店铺ID:</th><td>").append(shop.getId()).append("</td></tr>");
+                    html.append("<tr><th>状态:</th><td>");
+
+                    String statusClass = "";
+                    switch (shop.getStatus()) {
+                        case "PENDING": statusClass = "badge bg-warning"; break;
+                        case "NORMAL": statusClass = "badge bg-success"; break;
+                        case "CLOSED": statusClass = "badge bg-danger"; break;
+                        case "REJECTED": statusClass = "badge bg-secondary"; break;
+                        default: statusClass = "badge bg-light text-dark";
+                    }
+                    html.append("<span class='").append(statusClass).append("'>").append(shop.getStatus()).append("</span>");
+                    html.append("</td></tr>");
+
+                    if (shop.getRejectReason() != null && !shop.getRejectReason().isEmpty()) {
+                        html.append("<tr><th>拒绝原因:</th><td>").append(shop.getRejectReason()).append("</td></tr>");
+                    }
+
+                    html.append("<tr><th>创建时间:</th><td>").append(shop.getCreateTime()).append("</td></tr>");
+                    html.append("</table>");
+
+                    if (shop.getDescription() != null && !shop.getDescription().isEmpty()) {
+                        html.append("<div class='mt-3'>");
+                        html.append("<h6>店铺描述</h6>");
+                        html.append("<div class='border rounded p-3 bg-light'>").append(shop.getDescription()).append("</div>");
+                        html.append("</div>");
+                    }
+
+                    html.append("</div></div></div>");
+
+                    // 右侧店主信息
+                    html.append("<div class='col-md-6'>");
+                    html.append("<div class='card mb-3'>");
+                    html.append("<div class='card-header'><h5 class='mb-0'>店主信息</h5></div>");
+                    html.append("<div class='card-body'>");
+                    html.append("<table class='table table-borderless'>");
+                    html.append("<tr><th width='30%'>店主ID:</th><td>").append(shop.getOwnerId()).append("</td></tr>");
+                    html.append("<tr><th>用户名:</th><td>").append(shop.getOwnerName()).append("</td></tr>");
+                    if (shop.getOwnerEmail() != null) {
+                        html.append("<tr><th>邮箱:</th><td>").append(shop.getOwnerEmail()).append("</td></tr>");
+                    }
+                    if (shop.getOwnerPhone() != null) {
+                        html.append("<tr><th>手机:</th><td>").append(shop.getOwnerPhone()).append("</td></tr>");
+                    }
+                    html.append("</table>");
+                    html.append("</div></div>");
+
+                    // 店铺统计数据
+                    html.append("<div class='card'>");
+                    html.append("<div class='card-header'><h5 class='mb-0'>店铺统计</h5></div>");
+                    html.append("<div class='card-body'>");
+                    html.append("<div class='row'>");
+                    html.append("<div class='col-md-6 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>总订单</h6>");
+                    html.append("<h3 class='mb-0'>").append(shopStats.get("totalOrders")).append("</h3>");
+                    html.append("</div></div>");
+
+                    html.append("<div class='col-md-6 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>总销售额</h6>");
+                    html.append("<h3 class='mb-0 text-success'>￥").append(shopStats.get("totalSales")).append("</h3>");
+                    html.append("</div></div>");
+
+                    html.append("<div class='col-md-6 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>总商品数</h6>");
+                    html.append("<h3 class='mb-0'>").append(shopStats.get("totalProducts")).append("</h3>");
+                    html.append("</div></div>");
+
+                    html.append("<div class='col-md-6 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>在售商品</h6>");
+                    html.append("<h3 class='mb-0'>").append(shopStats.get("onsaleProducts")).append("</h3>");
+                    html.append("</div></div>");
+
+                    html.append("</div></div></div></div></div>");
+
+                    resp.setContentType("text/html");
+                    resp.getWriter().write(html.toString());
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                // 无效的shopId
+            }
+        }
+        resp.setContentType("text/html");
+        resp.getWriter().write("<div class='alert alert-danger'>店铺信息加载失败</div>");
+    }
+
+    private void showCustomerDetail(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String userIdStr = req.getParameter("userId");
+        if (userIdStr != null && !userIdStr.trim().isEmpty()) {
+            try {
+                Long userId = Long.parseLong(userIdStr);
+                List<User> allCustomers = adminService.listCustomers();
+                User customer = null;
+
+                // 从列表中查找指定用户
+                for (User user : allCustomers) {
+                    if (user.getId().equals(userId)) {
+                        customer = user;
+                        break;
+                    }
+                }
+
+                if (customer != null) {
+                    Map<String, Object> userStats = adminService.getUserStats(userId);
+
+                    // 生成HTML内容
+                    StringBuilder html = new StringBuilder();
+                    html.append("<div class='row'>");
+
+                    // 左侧用户信息
+                    html.append("<div class='col-md-6'>");
+                    html.append("<div class='card mb-3'>");
+                    html.append("<div class='card-header'><h5 class='mb-0'>用户信息</h5></div>");
+                    html.append("<div class='card-body'>");
+
+                    html.append("<div class='text-center mb-3'>");
+                    html.append("<div class='customer-avatar mx-auto' style='width: 80px; height: 80px; font-size: 32px;'>");
+                    html.append(customer.getUsername().substring(0, 1).toUpperCase());
+                    html.append("</div>");
+                    html.append("<h4 class='mt-3'>").append(customer.getUsername()).append("</h4>");
+                    html.append("</div>");
+
+                    html.append("<table class='table table-borderless'>");
+                    html.append("<tr><th width='30%'>用户ID:</th><td>").append(customer.getId()).append("</td></tr>");
+                    html.append("<tr><th>邮箱:</th><td>").append(customer.getEmail()).append("</td></tr>");
+                    if (customer.getPhone() != null && !customer.getPhone().isEmpty()) {
+                        html.append("<tr><th>手机号:</th><td>").append(customer.getPhone()).append("</td></tr>");
+                    }
+                    html.append("<tr><th>状态:</th><td>");
+                    if (customer.getStatus() == 1) {
+                        html.append("<span class='badge bg-success'>活跃</span>");
+                    } else {
+                        html.append("<span class='badge bg-danger'>禁用</span>");
+                    }
+                    html.append("</td></tr>");
+                    html.append("<tr><th>注册时间:</th><td>").append(customer.getCreateTime()).append("</td></tr>");
+                    html.append("</table>");
+                    html.append("</div></div></div>");
+
+                    // 右侧消费统计
+                    html.append("<div class='col-md-6'>");
+                    html.append("<div class='card mb-3'>");
+                    html.append("<div class='card-header'><h5 class='mb-0'>消费统计</h5></div>");
+                    html.append("<div class='card-body'>");
+                    html.append("<div class='row'>");
+
+                    html.append("<div class='col-md-6 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>总订单数</h6>");
+                    html.append("<h3 class='mb-0'>").append(userStats.get("totalOrders")).append("</h3>");
+                    html.append("</div></div>");
+
+                    html.append("<div class='col-md-6 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>总消费额</h6>");
+                    html.append("<h3 class='mb-0 text-success'>￥").append(userStats.get("totalSpent")).append("</h3>");
+                    html.append("</div></div>");
+
+                    html.append("<div class='col-md-4 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>已支付</h6>");
+                    html.append("<h5 class='mb-0'>").append(userStats.get("paidOrders")).append("</h5>");
+                    html.append("</div></div>");
+
+                    html.append("<div class='col-md-4 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>已发货</h6>");
+                    html.append("<h5 class='mb-0'>").append(userStats.get("shippedOrders")).append("</h5>");
+                    html.append("</div></div>");
+
+                    html.append("<div class='col-md-4 mb-3'>");
+                    html.append("<div class='border rounded p-3 text-center'>");
+                    html.append("<h6 class='text-muted'>已收货</h6>");
+                    html.append("<h5 class='mb-0'>").append(userStats.get("receivedOrders")).append("</h5>");
+                    html.append("</div></div>");
+
+                    html.append("</div>");
+
+                    // 订单历史
+                    if (customer.getOrderCount() != null && customer.getOrderCount() > 0) {
+                        html.append("<div class='mt-4'>");
+                        html.append("<h6>订单历史</h6>");
+                        html.append("<div class='border rounded p-3 bg-light'>");
+                        html.append("<p>总订单数: <strong>").append(customer.getOrderCount()).append("</strong></p>");
+                        html.append("<p>总消费额: <strong class='text-success'>￥").append(customer.getTotalSpent()).append("</strong></p>");
+                        html.append("<p>平均订单金额: <strong>￥");
+                        if (customer.getOrderCount() > 0) {
+                            html.append(customer.getTotalSpent().divide(new BigDecimal(customer.getOrderCount()), 2, BigDecimal.ROUND_HALF_UP));
+                        } else {
+                            html.append("0.00");
+                        }
+                        html.append("</strong></p>");
+                        html.append("</div></div>");
+                    }
+
+                    html.append("</div></div></div></div>");
+
+                    resp.setContentType("text/html");
+                    resp.getWriter().write(html.toString());
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                // 无效的userId
+            }
+        }
+        resp.setContentType("text/html");
+        resp.getWriter().write("<div class='alert alert-danger'>用户信息加载失败</div>");
+    }
+
+    private void showAddCustomer(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
+
+        req.setAttribute("currentUser", currentUser);
+        req.getRequestDispatcher("/admin_add_customer.jsp").forward(req, resp);
+    }
+
+    private void showAddShop(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
+
+        req.setAttribute("currentUser", currentUser);
+        req.getRequestDispatcher("/admin_add_shop.jsp").forward(req, resp);
+    }
+
+    private void searchUsers(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String keyword = req.getParameter("keyword");
+        List<User> users = adminService.searchCustomers(keyword);
+
+        // 返回JSON格式的用户列表
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding("UTF-8");
+
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < users.size(); i++) {
+            User user = users.get(i);
+            if (i > 0) json.append(",");
+            json.append("{");
+            json.append("\"id\":").append(user.getId()).append(",");
+            json.append("\"username\":\"").append(user.getUsername()).append("\",");
+            json.append("\"email\":\"").append(user.getEmail()).append("\",");
+            json.append("\"phone\":\"").append(user.getPhone() != null ? user.getPhone() : "").append("\"");
+            json.append("}");
+        }
+        json.append("]");
+
+        resp.getWriter().write(json.toString());
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
+        if (currentUser == null || !"ADMIN".equals(currentUser.getRole())) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            return;
+        }
+
         String action = req.getParameter("action");
         if ("shopStatus".equals(action)) {
             Long shopId = Long.parseLong(req.getParameter("shopId"));
             String status = req.getParameter("status");
-            adminService.changeShopStatus(shopId, status);
+            String rejectReason = req.getParameter("rejectReason");
+            String redirect = req.getParameter("redirect");
+
+            if ("REJECTED".equals(status) && rejectReason != null && !rejectReason.trim().isEmpty()) {
+                adminService.rejectShop(shopId, rejectReason.trim());
+            } else {
+                adminService.changeShopStatus(shopId, status);
+            }
+
+            if (redirect != null && !redirect.isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/admin" + redirect);
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/admin?action=shops");
+            }
         } else if ("userStatus".equals(action)) {
             Long userId = Long.parseLong(req.getParameter("userId"));
             int status = Integer.parseInt(req.getParameter("status"));
+            String redirect = req.getParameter("redirect");
             adminService.changeUserStatus(userId, status);
+
+            if (redirect != null && !redirect.isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/admin" + redirect);
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/admin?action=customers");
+            }
+        } else if ("deleteShop".equals(action)) {
+            Long shopId = Long.parseLong(req.getParameter("shopId"));
+            String redirect = req.getParameter("redirect");
+            adminService.deleteShop(shopId);
+
+            if (redirect != null && !redirect.isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/admin" + redirect);
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/admin?action=shops");
+            }
+        } else if ("deleteUser".equals(action)) {
+            Long userId = Long.parseLong(req.getParameter("userId"));
+            String redirect = req.getParameter("redirect");
+            adminService.deleteUser(userId);
+
+            if (redirect != null && !redirect.isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/admin" + redirect);
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/admin?action=customers");
+            }
+        } else if ("addCustomer".equals(action)) {
+            addCustomer(req, resp);
+        } else if ("addShop".equals(action)) {
+            addShop(req, resp);
         }
-        resp.sendRedirect(req.getContextPath() + "/admin");
+    }
+
+    private void addCustomer(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String username = req.getParameter("username");
+        String password = req.getParameter("password");
+        String email = req.getParameter("email");
+        String phone = req.getParameter("phone");
+        int status = Integer.parseInt(req.getParameter("status"));
+
+        // 创建用户对象
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(password); // 注意：实际项目中需要加密密码
+        user.setEmail(email);
+        user.setPhone(phone);
+        user.setStatus(status);
+        user.setRole("CUSTOMER");
+
+        // 调用UserService注册用户
+        boolean success = userService.register(user);
+
+        if (success) {
+            resp.sendRedirect(req.getContextPath() + "/admin?action=customers&msg=customer_added");
+        } else {
+            resp.sendRedirect(req.getContextPath() + "/admin?action=addCustomer&error=customer_add_failed");
+        }
+    }
+
+    private void addShop(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        try {
+            // 获取表单数据
+            String shopName = req.getParameter("shopName");
+            String shopCategory = req.getParameter("shopCategory");
+            String shopDescription = req.getParameter("shopDescription");
+            String logoUrl = req.getParameter("logoUrl");
+            String ownerName = req.getParameter("ownerName");
+            Long ownerId = Long.parseLong(req.getParameter("ownerId"));
+            String ownerEmail = req.getParameter("ownerEmail");
+            String ownerPhone = req.getParameter("ownerPhone");
+            String shopStatus = req.getParameter("shopStatus");
+            String rejectReason = req.getParameter("rejectReason");
+
+            // 验证用户是否存在
+            User owner = userService.getUserById(ownerId);
+            if (owner == null) {
+                resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=owner_not_found");
+                return;
+            }
+
+            // 检查该用户是否已有店铺
+            Shop existingShop = shopService.getShopByOwner(ownerId);
+            if (existingShop != null) {
+                resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=owner_has_shop");
+                return;
+            }
+
+            // 创建店铺对象
+            Shop shop = new Shop();
+            shop.setName(shopName);
+            shop.setCategory(shopCategory);
+            shop.setDescription(shopDescription);
+            shop.setLogo(logoUrl);
+            shop.setOwnerId(ownerId);
+            shop.setStatus(shopStatus);
+            shop.setRejectReason("REJECTED".equals(shopStatus) ? rejectReason : null);
+
+            // 设置店主信息
+            shop.setOwnerName(ownerName);
+            shop.setOwnerEmail(ownerEmail);
+            shop.setOwnerPhone(ownerPhone);
+
+            // 保存店铺
+            long shopId = shopService.createShop(shop);
+
+            if (shopId > 0) {
+                // 如果是直接通过，更新用户角色为SHOP
+                if ("NORMAL".equals(shopStatus)) {
+                    owner.setRole("SHOP");
+                    userService.updateUser(owner);
+                }
+
+                resp.sendRedirect(req.getContextPath() + "/admin?action=shops&msg=shop_added");
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=shop_add_failed");
+            }
+        } catch (NumberFormatException e) {
+            e.printStackTrace();
+            resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=invalid_owner_id");
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=system_error");
+        }
     }
 }
-
-
-
