@@ -250,7 +250,7 @@
 
     <!-- 表单卡片 -->
     <div class="card form-card">
-        <form id="addCustomerForm" method="post" action="admin">
+        <form id="addCustomerForm" method="post" action="${pageContext.request.contextPath}/admin">
             <input type="hidden" name="action" value="addCustomer">
 
             <!-- 用户基本信息 -->

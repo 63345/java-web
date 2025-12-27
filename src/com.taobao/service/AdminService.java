@@ -214,7 +214,7 @@ public class AdminService {
             return listCustomers();
         }
 
-        String sql = "SELECT * FROM user WHERE role='CUSTOMER' AND (username LIKE ? OR email LIKE ? OR phone LIKE ?) ORDER BY create_time DESC";
+        String sql = "SELECT * FROM user WHERE (username LIKE ? OR email LIKE ? OR phone LIKE ?) ORDER BY create_time DESC";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             String searchPattern = "%" + keyword + "%";

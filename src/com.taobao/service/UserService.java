@@ -3,19 +3,17 @@ package com.taobao.service;
 import com.taobao.dao.UserDao;
 import com.taobao.model.User;
 
+import java.util.List;
+
 public class UserService {
     private final UserDao userDao = new UserDao();
 
     public User getUserById(Long userId) {
-        // 需要在 UserDao 中添加 findById 方法
-        // 这里先使用一个简单实现
-        return new User(); // 实际应该从数据库查询
+        return userDao.findById(userId);
     }
 
     public boolean updateUser(User user) {
-        // 需要在 UserDao 中添加 update 方法
-        // 这里先返回 true
-        return true;
+        return userDao.update(user) > 0;
     }
 
     public boolean register(User user) {
@@ -27,8 +25,51 @@ public class UserService {
     }
 
     public boolean changeUserStatus(Long userId, int status) {
-        // 需要在 UserDao 中添加 updateStatus 方法
-        // 这里先返回 true
-        return true;
+        return userDao.updateStatus(userId, status) > 0;
+    }
+
+    // 新增方法：获取所有用户
+    public List<User> getAllUsers() {
+        return userDao.findAll();
+    }
+
+    // 新增方法：搜索用户
+    public List<User> searchUsers(String keyword) {
+        return userDao.search(keyword);
+    }
+
+    // 新增方法：删除用户
+    public boolean deleteUser(Long userId) {
+        return userDao.delete(userId) > 0;
+    }
+
+    // 新增方法：验证用户名是否已存在
+    public boolean isUsernameExists(String username) {
+        // 简单实现，实际应该查询数据库
+        return false;
+    }
+
+    // 新增方法：验证邮箱是否已存在
+    public boolean isEmailExists(String email) {
+        // 简单实现，实际应该查询数据库
+        return false;
+    }
+
+    // 修复这个方法：通过邮箱查找用户
+    public User findUserByEmail(String email) {
+        return userDao.findByEmail(email);
+    }
+
+    // 新增方法：通过用户名查找用户
+    public User findUserByUsername(String username) {
+        // 这个方法需要在UserDao中添加
+        // 暂时用搜索替代
+        List<User> users = userDao.search(username);
+        for (User user : users) {
+            if (user.getUsername().equalsIgnoreCase(username)) {
+                return user;
+            }
+        }
+        return null;
     }
 }

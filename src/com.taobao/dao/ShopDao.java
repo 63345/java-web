@@ -102,23 +102,45 @@ public class ShopDao {
     }
 
     public long save(Shop shop) {
+        System.out.println("=== ShopDao.save() 开始 ===");
+        System.out.println("店铺信息: name=" + shop.getName() + ", ownerId=" + shop.getOwnerId() + ", status=" + shop.getStatus());
+
         String sql = "INSERT INTO shop (owner_id, name, description, logo, status, category) VALUES (?, ?, ?, ?, ?, ?)";
+
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+
+            System.out.println("准备SQL语句: " + sql);
+
             ps.setLong(1, shop.getOwnerId());
             ps.setString(2, shop.getName());
             ps.setString(3, shop.getDescription());
             ps.setString(4, shop.getLogo());
             ps.setString(5, shop.getStatus() != null ? shop.getStatus() : "PENDING");
             ps.setString(6, shop.getCategory());
-            ps.executeUpdate();
-            ResultSet rs = ps.getGeneratedKeys();
-            if (rs.next()) {
-                return rs.getLong(1);
+
+            System.out.println("SQL参数设置完成");
+
+            int rows = ps.executeUpdate();
+            System.out.println("executeUpdate返回: " + rows + " 行受影响");
+
+            if (rows > 0) {
+                ResultSet rs = ps.getGeneratedKeys();
+                if (rs.next()) {
+                    long generatedId = rs.getLong(1);
+                    System.out.println("生成的主键ID: " + generatedId);
+                    System.out.println("=== ShopDao.save() 成功 ===");
+                    return generatedId;
+                }
+                rs.close();
             }
+
         } catch (SQLException e) {
+            System.err.println("ShopDao.save() SQL错误:");
             e.printStackTrace();
+            System.out.println("=== ShopDao.save() 失败 ===");
         }
+
         return 0;
     }
 

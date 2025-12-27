@@ -525,7 +525,8 @@ public class AdminServlet extends HttpServlet {
             json.append("\"id\":").append(user.getId()).append(",");
             json.append("\"username\":\"").append(user.getUsername()).append("\",");
             json.append("\"email\":\"").append(user.getEmail()).append("\",");
-            json.append("\"phone\":\"").append(user.getPhone() != null ? user.getPhone() : "").append("\"");
+            json.append("\"phone\":\"").append(user.getPhone() != null ? user.getPhone() : "").append("\",");
+            json.append("\"role\":\"").append(user.getRole() != null ? user.getRole() : "").append("\"");
             json.append("}");
         }
         json.append("]");
@@ -624,67 +625,102 @@ public class AdminServlet extends HttpServlet {
         }
     }
 
-    private void addShop(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    private void addShop(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("currentUser");
+        System.out.println("开始处理添加店铺请求...");
+
         try {
             // 获取表单数据
             String shopName = req.getParameter("shopName");
             String shopCategory = req.getParameter("shopCategory");
             String shopDescription = req.getParameter("shopDescription");
-            String logoUrl = req.getParameter("logoUrl");
-            String ownerName = req.getParameter("ownerName");
-            Long ownerId = Long.parseLong(req.getParameter("ownerId"));
-            String ownerEmail = req.getParameter("ownerEmail");
-            String ownerPhone = req.getParameter("ownerPhone");
+            String ownerEmail = req.getParameter("ownerEmail"); // 使用邮箱
             String shopStatus = req.getParameter("shopStatus");
             String rejectReason = req.getParameter("rejectReason");
 
-            // 验证用户是否存在
-            User owner = userService.getUserById(ownerId);
+            System.out.println("获取到的参数:");
+            System.out.println("shopName: " + shopName);
+            System.out.println("ownerEmail: " + ownerEmail);
+            System.out.println("shopStatus: " + shopStatus);
+
+            // 验证必填字段
+            if (shopName == null || shopName.trim().isEmpty()) {
+                System.out.println("店铺名称为空");
+                resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=shop_name_required");
+                return;
+            }
+
+            if (ownerEmail == null || ownerEmail.trim().isEmpty()) {
+                System.out.println("店主邮箱为空");
+                resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=owner_email_required");
+                return;
+            }
+
+            // 通过邮箱查找店主
+            User owner = userService.findUserByEmail(ownerEmail.trim());
             if (owner == null) {
+                System.out.println("未找到邮箱为 " + ownerEmail + " 的用户");
                 resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=owner_not_found");
                 return;
             }
 
+            System.out.println("找到店主: ID=" + owner.getId() + ", Username=" + owner.getUsername());
+
             // 检查该用户是否已有店铺
-            Shop existingShop = shopService.getShopByOwner(ownerId);
+            Shop existingShop = shopService.getShopByOwner(owner.getId());
             if (existingShop != null) {
+                System.out.println("该用户已有店铺: " + existingShop.getName());
                 resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=owner_has_shop");
+                return;
+            }
+
+            // 检查用户角色 - 不能是管理员
+            if ("ADMIN".equals(owner.getRole())) {
+                System.out.println("管理员不能拥有店铺");
+                resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=admin_cannot_own_shop");
                 return;
             }
 
             // 创建店铺对象
             Shop shop = new Shop();
-            shop.setName(shopName);
-            shop.setCategory(shopCategory);
-            shop.setDescription(shopDescription);
-            shop.setLogo(logoUrl);
-            shop.setOwnerId(ownerId);
-            shop.setStatus(shopStatus);
-            shop.setRejectReason("REJECTED".equals(shopStatus) ? rejectReason : null);
+            shop.setName(shopName.trim());
+            shop.setCategory(shopCategory != null ? shopCategory : "others");
+            shop.setDescription(shopDescription != null ? shopDescription.trim() : "");
+            shop.setOwnerId(owner.getId());
+            shop.setStatus(shopStatus != null ? shopStatus : "PENDING");
+            shop.setCreateTime(new java.util.Date());
 
-            // 设置店主信息
-            shop.setOwnerName(ownerName);
-            shop.setOwnerEmail(ownerEmail);
-            shop.setOwnerPhone(ownerPhone);
+            // 设置默认Logo
+            shop.setLogo(""); // 可以设置为默认logo URL
 
+            // 如果有拒绝原因
+            if ("REJECTED".equals(shopStatus) && rejectReason != null && !rejectReason.trim().isEmpty()) {
+                shop.setRejectReason(rejectReason.trim());
+            }
+
+            System.out.println("开始保存店铺...");
             // 保存店铺
             long shopId = shopService.createShop(shop);
+            System.out.println("店铺保存结果，shopId: " + shopId);
 
             if (shopId > 0) {
+                System.out.println("店铺保存成功，shopId: " + shopId);
+
                 // 如果是直接通过，更新用户角色为SHOP
-                if ("NORMAL".equals(shopStatus)) {
+                if ("NORMAL".equals(shopStatus) && !"SHOP".equals(owner.getRole())) {
+                    System.out.println("更新用户角色为SHOP");
                     owner.setRole("SHOP");
                     userService.updateUser(owner);
                 }
 
                 resp.sendRedirect(req.getContextPath() + "/admin?action=shops&msg=shop_added");
             } else {
+                System.out.println("店铺保存失败");
                 resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=shop_add_failed");
             }
-        } catch (NumberFormatException e) {
-            e.printStackTrace();
-            resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=invalid_owner_id");
         } catch (Exception e) {
+            System.err.println("添加店铺时发生异常:");
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/admin?action=addShop&error=system_error");
         }

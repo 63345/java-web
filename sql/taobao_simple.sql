@@ -1,17 +1,17 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : Project202501
+ Source Server         : 001
  Source Server Type    : MySQL
- Source Server Version : 80040 (8.0.40)
+ Source Server Version : 80039 (8.0.39)
  Source Host           : localhost:3306
  Source Schema         : taobao_simple
 
  Target Server Type    : MySQL
- Target Server Version : 80040 (8.0.40)
+ Target Server Version : 80039 (8.0.39)
  File Encoding         : 65001
 
- Date: 24/12/2025 18:22:58
+ Date: 27/12/2025 21:58:17
 */
 
 SET NAMES utf8mb4;
@@ -32,7 +32,7 @@ CREATE TABLE `cart_item`  (
   INDEX `fk_cart_product`(`product_id` ASC) USING BTREE,
   CONSTRAINT `fk_cart_customer` FOREIGN KEY (`customer_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `fk_cart_product` FOREIGN KEY (`product_id`) REFERENCES `product` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of cart_item
@@ -49,7 +49,7 @@ CREATE TABLE `category`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `fk_category_parent`(`parent_id` ASC) USING BTREE,
   CONSTRAINT `fk_category_parent` FOREIGN KEY (`parent_id`) REFERENCES `category` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of category
@@ -69,7 +69,7 @@ CREATE TABLE `customer_info`  (
   `avatar` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   PRIMARY KEY (`user_id`) USING BTREE,
   CONSTRAINT `fk_customer_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of customer_info
@@ -94,11 +94,12 @@ CREATE TABLE `evaluation`  (
   CONSTRAINT `fk_eval_customer` FOREIGN KEY (`customer_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `fk_eval_order` FOREIGN KEY (`order_id`) REFERENCES `order` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `fk_eval_product` FOREIGN KEY (`product_id`) REFERENCES `product` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of evaluation
 -- ----------------------------
+INSERT INTO `evaluation` VALUES (1, 8, 1, 3, 5, '11', '2025-12-25 00:32:06');
 
 -- ----------------------------
 -- Table structure for logistics
@@ -114,7 +115,7 @@ CREATE TABLE `logistics`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `fk_logistics_order`(`order_id` ASC) USING BTREE,
   CONSTRAINT `fk_logistics_order` FOREIGN KEY (`order_id`) REFERENCES `order` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of logistics
@@ -143,13 +144,19 @@ CREATE TABLE `order`  (
   INDEX `fk_order_shop`(`shop_id` ASC) USING BTREE,
   CONSTRAINT `fk_order_customer` FOREIGN KEY (`customer_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `fk_order_shop` FOREIGN KEY (`shop_id`) REFERENCES `shop` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of order
 -- ----------------------------
 INSERT INTO `order` VALUES (1, '1764754874340679a51', 1, 1, 2999.00, 'RECEIVED', 'ä»²æºè·¯500å·', 'ALIPAY', '2025-12-03 17:41:14', '2025-12-03 17:41:17', NULL, '2025-12-03 17:41:18');
 INSERT INTO `order` VALUES (2, '1766565457729553045', 1, 1, 2999.00, 'RECEIVED', '111', 'ALIPAY', '2025-12-24 16:37:37', '2025-12-24 16:37:41', NULL, '2025-12-24 16:37:43');
+INSERT INTO `order` VALUES (3, '17665765361009dcc81', 1, 1, 2999.00, 'RECEIVED', 'xxxx', 'ALIPAY', '2025-12-24 19:42:16', '2025-12-24 19:42:17', NULL, '2025-12-24 19:42:19');
+INSERT INTO `order` VALUES (4, '1766576751947858582', 1, 1, 2999.00, 'PAID', 'xxxx', 'ALIPAY', '2025-12-24 19:45:51', '2025-12-25 01:14:24', NULL, NULL);
+INSERT INTO `order` VALUES (5, '17665774125257a96fe', 1, 1, 11897.00, 'RECEIVED', 'xxxx', 'ALIPAY', '2025-12-24 19:56:52', '2025-12-24 19:56:54', NULL, '2025-12-24 19:56:54');
+INSERT INTO `order` VALUES (6, '1766591335367751b96', 1, 1, 2999.00, 'RECEIVED', 'xxxx', 'ALIPAY', '2025-12-24 23:48:55', '2025-12-24 23:48:57', NULL, '2025-12-24 23:48:58');
+INSERT INTO `order` VALUES (7, '17665914302882b49d1', 3, 1, 2999.00, 'RECEIVED', 'xxxx', 'ALIPAY', '2025-12-24 23:50:30', '2025-12-25 00:31:07', NULL, '2025-12-25 00:31:09');
+INSERT INTO `order` VALUES (8, '1766593894343b80d98', 3, 1, 2999.00, 'COMMENTED', 'xxxx', 'ALIPAY', '2025-12-25 00:31:34', '2025-12-25 00:31:35', NULL, '2025-12-25 00:31:36');
 
 -- ----------------------------
 -- Table structure for order_item
@@ -168,13 +175,20 @@ CREATE TABLE `order_item`  (
   INDEX `fk_order_item_product`(`product_id` ASC) USING BTREE,
   CONSTRAINT `fk_order_item_order` FOREIGN KEY (`order_id`) REFERENCES `order` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `fk_order_item_product` FOREIGN KEY (`product_id`) REFERENCES `product` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of order_item
 -- ----------------------------
 INSERT INTO `order_item` VALUES (1, 1, 1, '旗舰智能手机', 2999.00, 1, 2999.00);
 INSERT INTO `order_item` VALUES (2, 2, 1, '旗舰智能手机', 2999.00, 1, 2999.00);
+INSERT INTO `order_item` VALUES (3, 3, 1, '旗舰智能手机', 2999.00, 1, 2999.00);
+INSERT INTO `order_item` VALUES (4, 4, 1, '旗舰智能手机', 2999.00, 1, 2999.00);
+INSERT INTO `order_item` VALUES (5, 5, 1, '旗舰智能手机', 2999.00, 2, 5998.00);
+INSERT INTO `order_item` VALUES (6, 5, 2, '轻薄笔记本电脑', 5899.00, 1, 5899.00);
+INSERT INTO `order_item` VALUES (7, 6, 1, '旗舰智能手机', 2999.00, 1, 2999.00);
+INSERT INTO `order_item` VALUES (8, 7, 1, '旗舰智能手机', 2999.00, 1, 2999.00);
+INSERT INTO `order_item` VALUES (9, 8, 1, '旗舰智能手机', 2999.00, 1, 2999.00);
 
 -- ----------------------------
 -- Table structure for product
@@ -197,7 +211,7 @@ CREATE TABLE `product`  (
   INDEX `fk_product_category`(`category_id` ASC) USING BTREE,
   CONSTRAINT `fk_product_category` FOREIGN KEY (`category_id`) REFERENCES `category` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `fk_product_shop` FOREIGN KEY (`shop_id`) REFERENCES `shop` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of product
@@ -218,7 +232,7 @@ CREATE TABLE `product_image`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `fk_product_image_product`(`product_id` ASC) USING BTREE,
   CONSTRAINT `fk_product_image_product` FOREIGN KEY (`product_id`) REFERENCES `product` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of product_image
@@ -234,17 +248,19 @@ CREATE TABLE `shop`  (
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL,
   `logo` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `status` enum('PENDING','NORMAL','CLOSED') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT 'PENDING',
+  `status` enum('PENDING','NORMAL','CLOSED','REJECTED') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT 'PENDING',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `category` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT 'general',
+  `reject_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `fk_shop_owner`(`owner_id` ASC) USING BTREE,
   CONSTRAINT `fk_shop_owner` FOREIGN KEY (`owner_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of shop
 -- ----------------------------
-INSERT INTO `shop` VALUES (1, 2, '官方旗舰店', '主营数码产品', 'https://via.placeholder.com/120x120.png?text=Shop', 'NORMAL', '2025-12-03 17:37:12');
+INSERT INTO `shop` VALUES (1, 2, '官方', '主营数码产品', 'https://via.placeholder.com/120x120.png?text=Shop', 'CLOSED', '2025-12-03 17:37:12', 'general', NULL);
 
 -- ----------------------------
 -- Table structure for user
@@ -261,14 +277,14 @@ CREATE TABLE `user`  (
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `username`(`username` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of user
 -- ----------------------------
 INSERT INTO `user` VALUES (1, 'admin', 'admin123', 'ADMIN', 'admin@example.com', '13800000001', 1, '2025-12-03 17:37:12');
 INSERT INTO `user` VALUES (2, 'shopowner', 'shop123', 'SHOP', 'shop@example.com', '13800000002', 1, '2025-12-03 17:37:12');
-INSERT INTO `user` VALUES (3, 'customer', 'cust123', 'CUSTOMER', 'cust@example.com', '13800000003', 1, '2025-12-03 17:37:12');
+INSERT INTO `user` VALUES (3, 'customer', 'cust123', 'SHOP', 'cust@example.com', '13800000003', 1, '2025-12-03 17:37:12');
 
 -- ----------------------------
 -- Table structure for visit_log
@@ -284,7 +300,7 @@ CREATE TABLE `visit_log`  (
   INDEX `fk_visit_product`(`product_id` ASC) USING BTREE,
   CONSTRAINT `fk_visit_product` FOREIGN KEY (`product_id`) REFERENCES `product` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `fk_visit_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of visit_log

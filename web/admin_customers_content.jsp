@@ -2,6 +2,40 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <div class="container-fluid">
+    <!-- 消息提示 -->
+    <c:if test="${not empty param.msg}">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <c:choose>
+                <c:when test="${param.msg == 'customer_added'}">
+                    <i class="fas fa-check-circle me-2"></i>顾客添加成功！
+                </c:when>
+                <c:when test="${param.msg == 'shop_added'}">
+                    <i class="fas fa-check-circle me-2"></i>店铺添加成功！
+                </c:when>
+            </c:choose>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
+
+    <c:if test="${not empty param.error}">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <c:choose>
+                <c:when test="${param.error == 'customer_add_failed'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>顾客添加失败，请重试！
+                </c:when>
+                <c:when test="${param.error == 'shop_add_failed'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>店铺添加失败，请重试！
+                </c:when>
+                <c:when test="${param.error == 'owner_not_found'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>店主用户不存在，请检查邮箱地址！
+                </c:when>
+                <c:when test="${param.error == 'owner_has_shop'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>该用户已经拥有店铺！
+                </c:when>
+            </c:choose>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
     <!-- 页面标题和搜索 -->
     <div class="page-header mb-4">
         <div class="row align-items-center">

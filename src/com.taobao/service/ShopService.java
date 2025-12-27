@@ -31,12 +31,11 @@ public class ShopService {
         return stats;
     }
 
-    // 更新店铺信息 - ShopAdminServlet第222行调用
+    // 更新店铺信息
     public boolean updateShopProfile(Shop shop) {
         return shopDao.updateProfile(shop) > 0;
     }
 
-    // 重载updateShop方法，两者功能相同
     public boolean updateShop(Shop shop) {
         return updateShopProfile(shop);
     }
@@ -46,9 +45,14 @@ public class ShopService {
         return shopDao.findByOwnerId(ownerId);
     }
 
-    // 创建店铺
+    // 创建店铺 - 修复这个方法
     public long createShop(Shop shop) {
-        return shopDao.save(shop);
+        try {
+            return shopDao.save(shop);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
+        }
     }
 
     // 修改店铺状态
@@ -84,7 +88,7 @@ public class ShopService {
     // 获取待审核店铺
     public List<Shop> getPendingShops() {
         List<Shop> allShops = shopDao.findAll();
-        java.util.List<Shop> pendingShops = new java.util.ArrayList<>();
+        List<Shop> pendingShops = new java.util.ArrayList<>();
         for (Shop shop : allShops) {
             if ("PENDING".equals(shop.getStatus())) {
                 pendingShops.add(shop);
@@ -96,7 +100,7 @@ public class ShopService {
     // 根据状态筛选店铺
     public List<Shop> getShopsByStatus(String status) {
         List<Shop> allShops = shopDao.findAll();
-        java.util.List<Shop> filteredShops = new java.util.ArrayList<>();
+        List<Shop> filteredShops = new java.util.ArrayList<>();
         for (Shop shop : allShops) {
             if (status.equals(shop.getStatus())) {
                 filteredShops.add(shop);
@@ -113,5 +117,46 @@ public class ShopService {
             return shopDao.updateProfile(shop) > 0;
         }
         return false;
+    }
+
+    // 新增方法：获取带店主详细信息的店铺
+    public Shop getShopWithOwner(Long shopId) {
+        Shop shop = shopDao.findById(shopId);
+        if (shop != null && shop.getOwnerId() != null) {
+            User owner = userDao.findById(shop.getOwnerId());
+            if (owner != null) {
+                shop.setOwnerName(owner.getUsername());
+                shop.setOwnerEmail(owner.getEmail());
+                shop.setOwnerPhone(owner.getPhone());
+            }
+        }
+        return shop;
+    }
+
+    // 新增方法：验证店铺名称是否已存在
+    public boolean isShopNameExists(String shopName) {
+        List<Shop> shops = shopDao.findAll();
+        for (Shop shop : shops) {
+            if (shop.getName().equalsIgnoreCase(shopName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 新增方法：根据状态和关键词搜索店铺
+    public List<Shop> searchShops(String keyword, String status) {
+        List<Shop> allShops = shopDao.search(keyword);
+        if (status == null || status.isEmpty()) {
+            return allShops;
+        }
+
+        List<Shop> filteredShops = new java.util.ArrayList<>();
+        for (Shop shop : allShops) {
+            if (status.equals(shop.getStatus())) {
+                filteredShops.add(shop);
+            }
+        }
+        return filteredShops;
     }
 }
