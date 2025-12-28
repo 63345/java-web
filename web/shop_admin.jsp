@@ -18,7 +18,7 @@
 <html>
 <head>
     <title>店铺后台</title>
-    <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0/dist/css/bootstrap.min.css" 
+    <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0/dist/css/bootstrap.min.css"
           onerror="this.onerror=null; this.href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'">
     <script>
         function loadCKEditorFallback() {
@@ -30,46 +30,368 @@
             document.head.appendChild(script);
         }
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.17.1/standard/ckeditor.js" 
+    <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.17.1/standard/ckeditor.js"
             onerror="loadCKEditorFallback()"></script>
     <style>
-        .stat-card {
-            border-left: 4px solid #007bff;
-            padding: 15px;
-            margin-bottom: 15px;
-            background: #f8f9fa;
-        }
-        .stat-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #007bff;
-        }
-        /* 防止CKEditor闪烁 */
-        .cke_loader {
-            display: none !important;
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --success-color: #2ec4b6;
+            --warning-color: #ff9e00;
+            --danger-color: #e71d36;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
         }
 
-        #shopDescEditor, #descEditor, #editDescEditor {
-            visibility: hidden;
-            height: 0;
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)) !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand, .navbar-text {
+            color: white !important;
+            font-weight: 600;
+        }
+
+        .navbar .btn-outline-secondary, .navbar .btn-outline-danger {
+            color: white;
+            border-color: white;
+        }
+
+        .navbar .btn-outline-secondary:hover, .navbar .btn-outline-danger:hover {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1400px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 25px;
+            transition: var(--transition);
+            background: white;
             overflow: hidden;
         }
 
-        .cke_textarea_inline {
-            visibility: visible !important;
-            height: auto !important;
-            overflow: visible !important;
-            opacity: 0;
-            animation: fadeIn 0.5s ease forwards;
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
         }
 
+        .card-header {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 20px 25px;
+            border-radius: 15px 15px 0 0 !important;
+        }
+
+        .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+            border-left: 5px solid var(--primary-color);
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 10px 0 5px 0;
+        }
+
+        .stat-card .text-muted {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6c757d !important;
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 25px;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 12px 25px;
+            margin-right: 5px;
+            border-radius: 10px 10px 0 0;
+            transition: var(--transition);
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--primary-color);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background: white;
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: 600;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 10px 15px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, #2ec4b6, #20a997);
+        }
+
+        .btn-warning {
+            background: linear-gradient(90deg, #ff9e00, #ff9100);
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #e71d36, #d90429);
+        }
+
+        .btn-group-sm .btn {
+            padding: 5px 15px;
+            font-size: 0.875rem;
+        }
+
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .table thead th {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 15px;
+            font-weight: 600;
+        }
+
+        .table tbody tr {
+            transition: var(--transition);
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .table td {
+            padding: 15px;
+            vertical-align: middle;
+            border-color: #f1f3f4;
+        }
+
+        .badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .badge.bg-success {
+            background: linear-gradient(90deg, #2ec4b6, #20a997) !important;
+        }
+
+        .badge.bg-warning {
+            background: linear-gradient(90deg, #ff9e00, #ff9100) !important;
+        }
+
+        .badge.bg-danger {
+            background: linear-gradient(90deg, #e71d36, #d90429) !important;
+        }
+
+        .badge.bg-secondary {
+            background: linear-gradient(90deg, #6c757d, #5a6268) !important;
+        }
+
+        .img-thumbnail {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: var(--transition);
+        }
+
+        .img-thumbnail:hover {
+            transform: scale(1.05);
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-success {
+            background: linear-gradient(90deg, #d4edda, #c3e6cb);
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: linear-gradient(90deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+        }
+
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border: none;
+        }
+
+        .pagination .page-link {
+            border: none;
+            color: var(--primary-color);
+            margin: 0 5px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .pagination .page-link:hover {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .input-group .btn-outline-secondary {
+            border: 2px solid #e9ecef;
+            color: #6c757d;
+        }
+
+        .input-group .btn-outline-secondary:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .border.rounded {
+            border-radius: 10px !important;
+            border: 2px solid #f1f3f4 !important;
+            transition: var(--transition);
+        }
+
+        .border.rounded:hover {
+            border-color: var(--primary-color) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h3 {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary-color);
+            display: inline-block;
+        }
+
+        /* CKEditor样式优化 */
+        .cke_textarea_inline {
+            border-radius: 10px;
+            border: 2px solid #e9ecef !important;
+            padding: 15px !important;
+        }
+
+        /* 动画效果 */
         @keyframes fadeIn {
-            to { opacity: 1; }
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card, .stat-card, .alert {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 15px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .btn {
+                padding: 8px 20px;
+            }
         }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
+<nav class="navbar navbar-expand-lg navbar-light">
     <div class="container-fluid">
         <a class="navbar-brand" href="shop-admin">店铺管理</a>
         <div class="d-flex">
@@ -85,7 +407,7 @@
 <div class="container mt-4">
     <h3>店铺后台 - ${shop.name}</h3>
     <p>状态：<span class="badge ${shop.status == 'NORMAL' ? 'bg-success' : shop.status == 'PENDING' ? 'bg-warning' : 'bg-danger'}">${shop.status}</span></p>
-    
+
     <!-- 统计报表 -->
     <c:if test="${not empty statistics}">
         <div class="row mb-4">
@@ -129,7 +451,7 @@
             </div>
         </div>
     </c:if>
-    
+
     <!-- 店铺信息管理 -->
     <c:if test="${not empty param.error}">
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -170,7 +492,6 @@
                             <label class="form-label">店铺名称</label>
                             <input type="text" name="name" class="form-control" value="${shop.name}" required>
                         </div>
-                        <!-- 修改店铺描述部分 -->
                         <div class="mb-3">
                             <label class="form-label">店铺描述</label>
                             <textarea name="description" class="form-control" rows="5" required>${shop.description}</textarea>
@@ -190,7 +511,7 @@
                                     <div class="text-muted mt-2">请上传店铺Logo</div>
                                 </c:if>
                                 <c:if test="${not fn:contains(logoUrl, 'via.placeholder.com') and not fn:contains(logoUrl, 'placeholder')}">
-                                    <img src="${shop.logo}" alt="Logo" class="img-thumbnail mt-2" style="max-width: 150px;" 
+                                    <img src="${shop.logo}" alt="Logo" class="img-thumbnail mt-2" style="max-width: 150px;"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                                     <div style="display:none;" class="text-danger mt-2">图片加载失败，请检查URL</div>
                                 </c:if>
@@ -270,82 +591,82 @@
                     <div class="table-responsive mt-3">
                         <table class="table table-striped">
                             <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>商品名称</th>
-                                    <th>图片</th>
-                                    <th>价格</th>
-                                    <th>库存</th>
-                                    <th>状态</th>
-                                    <th>操作</th>
-                                </tr>
+                            <tr>
+                                <th>ID</th>
+                                <th>商品名称</th>
+                                <th>图片</th>
+                                <th>价格</th>
+                                <th>库存</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
                             </thead>
                             <tbody>
-                                <c:if test="${empty products}">
-                                    <tr>
-                                        <td colspan="7" class="text-center text-muted">暂无商品</td>
-                                    </tr>
-                                </c:if>
-                                <c:forEach var="p" items="${products}">
-                                    <tr>
-                                        <td>${p.id}</td>
-                                        <td>${p.name}</td>
-                                        <td>
-                                            <c:if test="${not empty p.mainImage}">
-                                                <c:set var="imageUrl" value="${p.mainImage}"/>
-                                                <c:if test="${fn:contains(imageUrl, 'via.placeholder.com') or fn:contains(imageUrl, 'placeholder')}">
-                                                    <span class="text-muted">占位图</span>
-                                                </c:if>
-                                                <c:if test="${not fn:contains(imageUrl, 'via.placeholder.com') and not fn:contains(imageUrl, 'placeholder')}">
-                                                    <img src="${p.mainImage}" alt="${p.name}" class="img-thumbnail" style="max-width: 60px; max-height: 60px;" 
-                                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
-                                                    <span style="display:none;" class="text-muted">加载失败</span>
-                                                </c:if>
+                            <c:if test="${empty products}">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">暂无商品</td>
+                                </tr>
+                            </c:if>
+                            <c:forEach var="p" items="${products}">
+                                <tr>
+                                    <td>${p.id}</td>
+                                    <td>${p.name}</td>
+                                    <td>
+                                        <c:if test="${not empty p.mainImage}">
+                                            <c:set var="imageUrl" value="${p.mainImage}"/>
+                                            <c:if test="${fn:contains(imageUrl, 'via.placeholder.com') or fn:contains(imageUrl, 'placeholder')}">
+                                                <span class="text-muted">占位图</span>
                                             </c:if>
-                                            <c:if test="${empty p.mainImage}">
-                                                <span class="text-muted">无图片</span>
+                                            <c:if test="${not fn:contains(imageUrl, 'via.placeholder.com') and not fn:contains(imageUrl, 'placeholder')}">
+                                                <img src="${p.mainImage}" alt="${p.name}" class="img-thumbnail" style="max-width: 60px; max-height: 60px;"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                                <span style="display:none;" class="text-muted">加载失败</span>
                                             </c:if>
-                                        </td>
-                                        <td>￥${p.price}</td>
-                                        <td>
-                                            <form method="post" action="shop-admin" class="d-inline">
-                                                <input type="hidden" name="action" value="updateStock">
-                                                <input type="hidden" name="productId" value="${p.id}">
-                                                <div class="input-group input-group-sm" style="width: 120px;">
-                                                    <input type="number" name="stock" class="form-control" value="${p.stock}" min="0" required>
-                                                    <button type="submit" class="btn btn-outline-secondary btn-sm">更新</button>
-                                                </div>
-                                            </form>
-                                        </td>
-                                        <td>
-                                            <span class="badge ${p.status == 'ON_SALE' ? 'bg-success' : 'bg-secondary'}">${p.status == 'ON_SALE' ? '在售' : '下架'}</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group btn-group-sm">
-                                                <form method="post" action="shop-admin" class="d-inline">
-                                                    <input type="hidden" name="action" value="changeProductStatus">
-                                                    <input type="hidden" name="productId" value="${p.id}">
-                                                    <input type="hidden" name="status" value="${p.status == 'ON_SALE' ? 'OFF_SHELF' : 'ON_SALE'}">
-                                                    <c:set var="statusText" value="${p.status == 'ON_SALE' ? '下架' : '上架'}"/>
-                                                    <c:set var="statusClass" value="${p.status == 'ON_SALE' ? 'warning' : 'success'}"/>
-                                                    <button type="submit" class="btn btn-${statusClass} btn-sm" onclick="return confirm('确定要${statusText}该商品吗？')">
-                                                        ${statusText}
-                                                    </button>
-                                                </form>
-                                                <button type="button" class="btn btn-primary btn-sm" 
-                                                        data-product-id="${p.id}"
-                                                        data-product-name="${fn:escapeXml(p.name)}"
-                                                        data-product-price="${p.price}"
-                                                        data-product-stock="${p.stock}"
-                                                        data-product-description="${fn:escapeXml(p.description)}"
-                                                        data-product-image="${fn:escapeXml(p.mainImage)}"
-                                                        data-product-status="${p.status}"
-                                                        data-product-category="${p.categoryId != null ? p.categoryId : 0}"
-                                                        onclick="editProductFromButton(this)">编辑</button>
+                                        </c:if>
+                                        <c:if test="${empty p.mainImage}">
+                                            <span class="text-muted">无图片</span>
+                                        </c:if>
+                                    </td>
+                                    <td>￥${p.price}</td>
+                                    <td>
+                                        <form method="post" action="shop-admin" class="d-inline">
+                                            <input type="hidden" name="action" value="updateStock">
+                                            <input type="hidden" name="productId" value="${p.id}">
+                                            <div class="input-group input-group-sm" style="width: 120px;">
+                                                <input type="number" name="stock" class="form-control" value="${p.stock}" min="0" required>
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm">更新</button>
                                             </div>
-                                        </td>
-                                    </tr>
-                                </c:forEach>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <span class="badge ${p.status == 'ON_SALE' ? 'bg-success' : 'bg-secondary'}">${p.status == 'ON_SALE' ? '在售' : '下架'}</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <form method="post" action="shop-admin" class="d-inline">
+                                                <input type="hidden" name="action" value="changeProductStatus">
+                                                <input type="hidden" name="productId" value="${p.id}">
+                                                <input type="hidden" name="status" value="${p.status == 'ON_SALE' ? 'OFF_SHELF' : 'ON_SALE'}">
+                                                <c:set var="statusText" value="${p.status == 'ON_SALE' ? '下架' : '上架'}"/>
+                                                <c:set var="statusClass" value="${p.status == 'ON_SALE' ? 'warning' : 'success'}"/>
+                                                <button type="submit" class="btn btn-${statusClass} btn-sm" onclick="return confirm('确定要${statusText}该商品吗？')">
+                                                        ${statusText}
+                                                </button>
+                                            </form>
+                                            <button type="button" class="btn btn-primary btn-sm"
+                                                    data-product-id="${p.id}"
+                                                    data-product-name="${fn:escapeXml(p.name)}"
+                                                    data-product-price="${p.price}"
+                                                    data-product-stock="${p.stock}"
+                                                    data-product-description="${fn:escapeXml(p.description)}"
+                                                    data-product-image="${fn:escapeXml(p.mainImage)}"
+                                                    data-product-status="${p.status}"
+                                                    data-product-category="${p.categoryId != null ? p.categoryId : 0}"
+                                                    onclick="editProductFromButton(this)">编辑</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </c:forEach>
                             </tbody>
                         </table>
                     </div>
@@ -467,14 +788,14 @@
                             <div><strong>订单号：</strong>${order.orderNo}</div>
                             <div><strong>金额：</strong>￥${order.totalAmount}</div>
                             <div><strong>状态：</strong>
-                                <span class="badge 
+                                <span class="badge
                                     ${order.status == 'WAIT_PAY' ? 'bg-secondary' : ''}
                                     ${order.status == 'PAID' ? 'bg-primary' : ''}
                                     ${order.status == 'SHIPPED' ? 'bg-info' : ''}
                                     ${order.status == 'RECEIVED' ? 'bg-success' : ''}
                                     ${order.status == 'CANCELLED' ? 'bg-danger' : ''}
                                     ${order.status == 'COMMENTED' ? 'bg-success' : ''}">
-                                    ${order.status}
+                                        ${order.status}
                                 </span>
                             </div>
                             <div><strong>地址：</strong>${order.address}</div>
@@ -517,14 +838,14 @@
 <script>
     // 初始化CKEditor - 延迟加载，确保CKEditor已加载
     let descEditor, shopDescEditor, editDescEditor;
-    
+
     function initCKEditor() {
         if (typeof CKEDITOR !== 'undefined') {
             try {
                 // 确保DOM元素存在后再初始化
                 const descEditorEl = document.getElementById('descEditor');
                 const shopDescEditorEl = document.getElementById('shopDescEditor');
-                
+
                 if (descEditorEl && !descEditor) {
                     try {
                         descEditor = CKEDITOR.replace('descEditor');
@@ -555,7 +876,7 @@
             }
         }
     }
-    
+
     // 等待CKEditor脚本加载完成后再初始化
     function waitForCKEditor() {
         if (typeof CKEDITOR !== 'undefined') {
@@ -572,12 +893,11 @@
             setTimeout(waitForCKEditor, 100);
         }
     }
-    
+
     // 页面加载时开始等待CKEditor
     waitForCKEditor();
-    
+
     // 上传Logo
-    // 改进的uploadLogo函数
     function uploadLogo() {
         const fileInput = document.getElementById('logoFile');
         if (!fileInput.files.length) {
@@ -662,7 +982,7 @@
                 fileInput.value = '';
             });
     }
-    
+
     // 上传商品图片
     function uploadImage() {
         const fileInput = document.getElementById('imageFile');
@@ -676,30 +996,30 @@
             method: 'POST',
             body: formData
         })
-        .then(res => {
-            if (!res.ok) {
-                throw new Error('上传失败');
-            }
-            return res.text();
-        })
-        .then(url => {
-            if (url && url !== 'fail') {
-                document.getElementById('mainImage').value = url;
-                const preview = document.getElementById('imagePreview');
-                if (preview) {
-                    preview.innerHTML = '<img src="' + url + '" class="img-thumbnail" style="max-width: 200px;" onerror="this.style.display=\'none\'">';
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error('上传失败');
                 }
-                alert('上传成功');
-            } else {
-                alert('上传失败');
-            }
-        })
-        .catch(err => {
-            console.error(err);
-            alert('上传失败：' + err.message);
-        });
+                return res.text();
+            })
+            .then(url => {
+                if (url && url !== 'fail') {
+                    document.getElementById('mainImage').value = url;
+                    const preview = document.getElementById('imagePreview');
+                    if (preview) {
+                        preview.innerHTML = '<img src="' + url + '" class="img-thumbnail" style="max-width: 200px;" onerror="this.style.display=\'none\'">';
+                    }
+                    alert('上传成功');
+                } else {
+                    alert('上传失败');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('上传失败：' + err.message);
+            });
     }
-    
+
     // 验证商品表单
     function validateProductForm() {
         const name = document.querySelector('#createProductForm input[name="name"]').value;
@@ -711,7 +1031,7 @@
         }
         return true;
     }
-    
+
     // 从按钮获取数据并编辑商品
     function editProductFromButton(button) {
         const id = button.getAttribute('data-product-id');
@@ -724,7 +1044,7 @@
         const categoryId = button.getAttribute('data-product-category');
         editProduct(id, name, price, stock, description, mainImage, status, categoryId);
     }
-    
+
     // 编辑商品
     function editProduct(id, name, price, stock, description, mainImage, status, categoryId) {
         document.getElementById('editProductId').value = id;
@@ -756,7 +1076,7 @@
         const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
         modal.show();
     }
-    
+
     // 上传编辑图片
     function uploadEditImage() {
         const fileInput = document.getElementById('editImageFile');
@@ -770,104 +1090,53 @@
             method: 'POST',
             body: formData
         })
-        .then(res => {
-            if (!res.ok) {
-                throw new Error('上传失败');
-            }
-            return res.text();
-        })
-        .then(url => {
-            if (url && url !== 'fail') {
-                document.getElementById('editMainImage').value = url;
-                const preview = document.getElementById('editImagePreview');
-                if (preview) {
-                    preview.innerHTML = '<img src="' + url + '" class="img-thumbnail" style="max-width: 200px;" onerror="this.style.display=\'none\'">';
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error('上传失败');
                 }
-                alert('上传成功');
-            } else {
-                alert('上传失败');
-            }
-        })
-        .catch(err => {
-            console.error(err);
-            alert('上传失败：' + err.message);
-        });
+                return res.text();
+            })
+            .then(url => {
+                if (url && url !== 'fail') {
+                    document.getElementById('editMainImage').value = url;
+                    const preview = document.getElementById('editImagePreview');
+                    if (preview) {
+                        preview.innerHTML = '<img src="' + url + '" class="img-thumbnail" style="max-width: 200px;" onerror="this.style.display=\'none\'">';
+                    }
+                    alert('上传成功');
+                } else {
+                    alert('上传失败');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('上传失败：' + err.message);
+            });
     }
-    
-    // 提交店铺信息表单
-    // function submitShopForm(event) {
-    //     event.preventDefault();
-    //     const form = document.getElementById('updateShopForm');
-    //     const formData = new FormData(form);
-    //
-    //     // 获取CKEditor内容
-    //     if (shopDescEditor && typeof shopDescEditor.getData === 'function') {
-    //         formData.set('description', shopDescEditor.getData());
-    //     }
-    //
-    //     // 使用fetch提交，但需要手动处理重定向
-    //     fetch('shop-admin', {
-    //         method: 'POST',
-    //         body: formData,
-    //         redirect: 'manual' // 手动处理重定向
-    //     })
-    //     .then(res => {
-    //         // 检查是否是重定向响应
-    //         if (res.status === 302 || res.status === 301 || res.status === 303 || res.status === 307 || res.status === 308) {
-    //             const location = res.headers.get('Location');
-    //             if (location) {
-    //                 window.location.href = location;
-    //             } else {
-    //                 window.location.href = 'shop-admin?tab=shop';
-    //             }
-    //         } else if (res.ok) {
-    //             // 如果响应正常，读取内容
-    //             return res.text().then(text => {
-    //                 // 检查响应中是否包含重定向信息
-    //                 if (text.includes('shop_updated') || text.includes('update_failed')) {
-    //                     window.location.href = 'shop-admin?tab=shop&' + (text.includes('shop_updated') ? 'msg=shop_updated' : 'error=update_failed');
-    //                 } else {
-    //                     window.location.href = 'shop-admin?tab=shop';
-    //                 }
-    //             });
-    //         } else {
-    //             // 如果出错，仍然跳转
-    //             window.location.href = 'shop-admin?tab=shop&error=update_failed';
-    //         }
-    //     })
-    //     .catch(err => {
-    //         console.error(err);
-    //         alert('更新失败：' + err.message);
-    //         window.location.href = 'shop-admin?tab=shop&error=update_failed';
-    //     });
-    //     return false;
-    // }
+
     function submitShopForm(event) {
-        // 直接提交，不使用fetch
-        return true; // 允许表单正常提交
+        return true;
     }
+
     // 页面加载时根据tab参数切换标签
     window.addEventListener('DOMContentLoaded', function() {
         const urlParams = new URLSearchParams(window.location.search);
         const tab = urlParams.get('tab');
         const page = urlParams.get('page');
-        
+
         if (tab === 'products') {
             const listTab = document.getElementById('list-product-tab');
             const listPane = document.getElementById('list-product');
             const addTab = document.getElementById('add-product-tab');
             const addPane = document.getElementById('add-product');
-            
+
             if (listTab && listPane && addTab && addPane) {
-                // 移除active类
                 addTab.classList.remove('active');
                 addPane.classList.remove('show', 'active');
-                // 添加active类
                 listTab.classList.add('active');
                 listPane.classList.add('show', 'active');
             }
-            
-            // 如果有分页参数，跳转到对应页面
+
             if (page) {
                 setTimeout(function() {
                     const pageLinks = document.querySelectorAll('.pagination a[href*="page=' + page + '"]');
@@ -877,7 +1146,6 @@
                 }, 300);
             }
         } else if (tab === 'shop') {
-            // 滚动到店铺信息区域
             setTimeout(function() {
                 const shopInfo = document.getElementById('shop-info');
                 if (shopInfo) {
@@ -885,8 +1153,7 @@
                 }
             }, 100);
         }
-        
-        // 自动关闭成功/错误提示（5秒后）
+
         const alerts = document.querySelectorAll('.alert');
         alerts.forEach(function(alert) {
             setTimeout(function() {
@@ -895,10 +1162,9 @@
             }, 5000);
         });
     });
-    // 等待CKEditor完全加载
+
     function waitForCKEditorAndInit() {
         if (typeof CKEDITOR !== 'undefined') {
-            // 监听所有编辑器实例就绪
             CKEDITOR.on('instanceReady', function(evt) {
                 const editor = evt.editor;
                 const container = editor.container;
@@ -910,18 +1176,16 @@
 
             initCKEditor();
         } else {
-            // 如果CKEditor加载失败，显示原始textarea
             setTimeout(function() {
                 document.querySelectorAll('textarea[id$="Editor"]').forEach(el => {
                     el.style.visibility = 'visible';
                     el.style.height = 'auto';
                     el.style.opacity = '1';
                 });
-            }, 2000); // 2秒后显示
+            }, 2000);
         }
     }
 
-    // 修改页面加载逻辑
     window.addEventListener('DOMContentLoaded', function() {
         waitForCKEditorAndInit();
     });
