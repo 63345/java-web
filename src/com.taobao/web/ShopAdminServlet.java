@@ -184,41 +184,33 @@ public class ShopAdminServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/login.jsp");
             return;
         }
+
         Shop shop = shopService.getShopByOwner(currentUser.getId());
         if (shop == null) {
             resp.sendRedirect(req.getContextPath() + "/shop-admin");
             return;
         }
-        
-        // 检查是否是multipart请求
-        String contentType = req.getContentType();
-        boolean isMultipart = contentType != null && contentType.toLowerCase().startsWith("multipart/form-data");
-        
-        String name;
-        String description;
-        String logo;
-        
-        if (isMultipart) {
-            // 处理multipart请求
-            try {
-                name = getPartValue(req, "name");
-                description = getPartValue(req, "description");
-                logo = getPartValue(req, "logo");
-            } catch (Exception e) {
-                e.printStackTrace();
-                resp.sendRedirect(req.getContextPath() + "/shop-admin?tab=shop&error=update_failed");
-                return;
-            }
-        } else {
-            // 处理普通请求
-            name = req.getParameter("name");
-            description = req.getParameter("description");
-            logo = req.getParameter("logo");
+
+        // 获取参数
+        String name = req.getParameter("name");
+        String description = req.getParameter("description");
+        String logo = req.getParameter("logo");
+
+        // 验证数据
+        if (name == null || name.trim().isEmpty()) {
+            resp.sendRedirect(req.getContextPath() + "/shop-admin?tab=shop&error=name_required");
+            return;
         }
-        
-        shop.setName(name);
-        shop.setDescription(description);
-        shop.setLogo(logo);
+
+        // 更新店铺信息
+        shop.setName(name.trim());
+        shop.setDescription(description != null ? description.trim() : "");
+
+        // 如果提供了新的Logo URL，则更新
+        if (logo != null && !logo.trim().isEmpty()) {
+            shop.setLogo(logo.trim());
+        }
+
         boolean success = shopService.updateShopProfile(shop);
         if (success) {
             resp.sendRedirect(req.getContextPath() + "/shop-admin?tab=shop&msg=shop_updated");

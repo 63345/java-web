@@ -577,52 +577,90 @@
     waitForCKEditor();
     
     // 上传Logo
+    // 改进的uploadLogo函数
     function uploadLogo() {
         const fileInput = document.getElementById('logoFile');
         if (!fileInput.files.length) {
             alert('请选择文件');
             return;
         }
+
+        const file = fileInput.files[0];
+
+        // 验证文件类型
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('请选择图片文件（支持jpg, png, gif, bmp, webp格式）');
+            return;
+        }
+
+        // 验证文件大小（限制为5MB）
+        if (file.size > 5 * 1024 * 1024) {
+            alert('图片大小不能超过5MB');
+            return;
+        }
+
         const formData = new FormData();
-        formData.append('file', fileInput.files[0]);
+        formData.append('file', file);
+
+        // 显示上传中提示
+        const originalBtnText = document.querySelector('#shop-info button[onclick="uploadLogo()"]').textContent;
+        document.querySelector('#shop-info button[onclick="uploadLogo()"]').textContent = '上传中...';
+        document.querySelector('#shop-info button[onclick="uploadLogo()"]').disabled = true;
+
         fetch('upload', {
             method: 'POST',
             body: formData
         })
-        .then(res => {
-            if (!res.ok) {
-                throw new Error('上传失败');
-            }
-            return res.text();
-        })
-        .then(url => {
-            if (url && url !== 'fail') {
-                document.getElementById('logoUrl').value = url;
-                // 显示预览
-                const preview = document.querySelector('#shop-info .img-thumbnail');
-                if (preview) {
-                    preview.src = url;
-                    preview.style.display = 'block';
-                } else {
-                    const logoDiv = document.querySelector('#shop-info .mb-3:has(#logoUrl)');
-                    if (logoDiv) {
-                        const img = document.createElement('img');
-                        img.src = url;
-                        img.className = 'img-thumbnail mt-2';
-                        img.style.maxWidth = '150px';
-                        img.onerror = function() { this.style.display = 'none'; };
-                        logoDiv.appendChild(img);
-                    }
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error('上传失败: ' + res.status);
                 }
-                alert('上传成功');
-            } else {
-                alert('上传失败');
-            }
-        })
-        .catch(err => {
-            console.error(err);
-            alert('上传失败：' + err.message);
-        });
+                return res.text();
+            })
+            .then(url => {
+                if (url && url !== 'fail') {
+                    document.getElementById('logoUrl').value = url;
+                    // 显示预览
+                    const imgPreview = document.querySelector('#shop-info img.img-thumbnail');
+                    if (imgPreview) {
+                        imgPreview.src = url;
+                        imgPreview.style.display = 'block';
+                    } else {
+                        // 创建新的预览图片
+                        const logoDiv = document.querySelector('#shop-info .mb-3:has(#logoUrl)');
+                        if (logoDiv) {
+                            const img = document.createElement('img');
+                            img.src = url;
+                            img.className = 'img-thumbnail mt-2';
+                            img.style.maxWidth = '150px';
+                            img.alt = '店铺Logo';
+                            img.onerror = function() {
+                                this.style.display = 'none';
+                                const errorDiv = document.createElement('div');
+                                errorDiv.className = 'text-danger mt-2';
+                                errorDiv.textContent = '图片加载失败，请检查URL';
+                                this.parentNode.insertBefore(errorDiv, this.nextSibling);
+                            };
+                            logoDiv.appendChild(img);
+                        }
+                    }
+                    alert('上传成功');
+                } else {
+                    alert('上传失败');
+                }
+            })
+            .catch(err => {
+                console.error('上传错误:', err);
+                alert('上传失败: ' + err.message);
+            })
+            .finally(() => {
+                // 恢复按钮状态
+                document.querySelector('#shop-info button[onclick="uploadLogo()"]').textContent = originalBtnText;
+                document.querySelector('#shop-info button[onclick="uploadLogo()"]').disabled = false;
+                // 清空文件选择
+                fileInput.value = '';
+            });
     }
     
     // 上传商品图片

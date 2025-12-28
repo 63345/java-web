@@ -11,212 +11,121 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.UUID;
 
-// 注意：此servlet的映射在web.xml中配置，以支持多个URL模式
-@MultipartConfig
+@WebServlet("/upload")
+@MultipartConfig(
+        maxFileSize = 5 * 1024 * 1024, // 5MB
+        maxRequestSize = 10 * 1024 * 1024 // 10MB
+)
 public class UploadServlet extends HttpServlet {
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // 处理图片访问请求
-        String pathInfo = req.getPathInfo();
-        String fileName;
-        
-        if (pathInfo != null && !pathInfo.equals("/")) {
-            // 如果pathInfo存在（匹配/upload/*模式），移除开头的斜杠
-            fileName = pathInfo.substring(1);
-        } else {
-            // 如果pathInfo为null（匹配/upload模式），从请求URI中提取文件名
-            String requestURI = req.getRequestURI();
-            String contextPath = req.getContextPath();
-            String servletPath = req.getServletPath();
-            
-            // 从完整URI中提取文件名
-            // 例如：/taobao-simple/upload/文件名.jpg
-            if (requestURI.startsWith(contextPath + servletPath + "/")) {
-                fileName = requestURI.substring((contextPath + servletPath + "/").length());
-            } else {
-                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-                return;
-            }
-        }
-        
-        if (fileName == null || fileName.isEmpty()) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
-        
-        // URL解码文件名（处理中文等特殊字符）
-        try {
-            fileName = java.net.URLDecoder.decode(fileName, "UTF-8");
-        } catch (Exception e) {
-            // 如果解码失败，使用原始文件名
-        }
-        
-        // 安全检查：防止路径遍历攻击
-        if (fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
-            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return;
-        }
-        
-        // 获取上传目录
-        String uploadDir = getServletContext().getRealPath("/upload");
-        if (uploadDir == null) {
-            String webappPath = getServletContext().getRealPath("/");
-            if (webappPath != null) {
-                uploadDir = webappPath + "upload";
-            } else {
-                uploadDir = System.getProperty("user.dir") + File.separator + "web" + File.separator + "upload";
-            }
-        }
-        
-        File file = new File(uploadDir, fileName);
-        if (!file.exists() || !file.isFile()) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
-        
-        // 设置Content-Type
-        String contentType = getServletContext().getMimeType(fileName);
-        if (contentType == null) {
-            contentType = "application/octet-stream";
-        }
-        resp.setContentType(contentType);
-        
-        // 设置Content-Length
-        resp.setContentLengthLong(file.length());
-        
-        // 输出文件内容
-        try (java.io.FileInputStream fis = new java.io.FileInputStream(file);
-             java.io.OutputStream out = resp.getOutputStream()) {
-            byte[] buffer = new byte[8192];
-            int bytesRead;
-            while ((bytesRead = fis.read(buffer)) != -1) {
-                out.write(buffer, 0, bytesRead);
-            }
-        }
-    }
+    // 上传文件存储目录
+    private static final String UPLOAD_DIR = "uploads";
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // POST请求只处理/upload路径，不处理/upload/*路径
-        // 如果pathInfo不为null且不是"/"，说明是/upload/*路径，返回405
-        String pathInfo = req.getPathInfo();
-        if (pathInfo != null && !pathInfo.equals("/")) {
-            resp.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+        // 检查登录状态
+        if (req.getSession().getAttribute("currentUser") == null) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.getWriter().write("fail");
             return;
         }
-        
-        resp.setContentType("text/plain;charset=UTF-8");
-        resp.setCharacterEncoding("UTF-8");
-        
+
         try {
             Part filePart = req.getPart("file");
             if (filePart == null || filePart.getSize() == 0) {
-                resp.getWriter().write("fail: 未选择文件");
+                resp.getWriter().write("fail");
                 return;
             }
-            
-            // 检查文件大小（限制10MB）
-            long fileSize = filePart.getSize();
-            if (fileSize > 10 * 1024 * 1024) {
-                resp.getWriter().write("fail: 文件大小超过10MB");
-                return;
-            }
-            
-            // 兼容Tomcat 7的方法获取文件名
+
+            // 获取文件名
             String fileName = getFileName(filePart);
-            if (fileName == null || fileName.isEmpty()) {
-                fileName = "upload_" + System.currentTimeMillis() + ".jpg";
-            } else {
-                // 提取文件名（去除路径）
-                int lastIndex = fileName.lastIndexOf("\\");
-                if (lastIndex >= 0) {
-                    fileName = fileName.substring(lastIndex + 1);
-                }
-                lastIndex = fileName.lastIndexOf("/");
-                if (lastIndex >= 0) {
-                    fileName = fileName.substring(lastIndex + 1);
-                }
-                // 添加时间戳避免重名
-                String extension = "";
-                int dotIndex = fileName.lastIndexOf(".");
-                if (dotIndex > 0) {
-                    extension = fileName.substring(dotIndex);
-                    fileName = fileName.substring(0, dotIndex);
-                }
-                fileName = System.currentTimeMillis() + "_" + fileName + extension;
+            // 验证文件类型
+            if (!isImageFile(fileName)) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                resp.getWriter().write("fail");
+                return;
             }
-            
-            // 获取上传目录
-            String uploadDir = getServletContext().getRealPath("/upload");
-            if (uploadDir == null) {
-                // 如果getRealPath返回null，使用webapp下的upload目录
-                String webappPath = getServletContext().getRealPath("/");
-                if (webappPath != null) {
-                    uploadDir = webappPath + "upload";
-                } else {
-                    uploadDir = System.getProperty("user.dir") + File.separator + "web" + File.separator + "upload";
-                }
+
+            // 生成新的文件名
+            String newFileName = generateUniqueFileName(fileName);
+
+            // 获取应用根目录路径
+            String appPath = req.getServletContext().getRealPath("");
+            // 创建按日期分目录的路径
+            String datePath = new SimpleDateFormat("yyyy/MM/dd").format(new Date());
+            String uploadPath = appPath + File.separator + UPLOAD_DIR + File.separator + datePath;
+
+            // 确保目录存在
+            File uploadDir = new File(uploadPath);
+            if (!uploadDir.exists()) {
+                uploadDir.mkdirs();
             }
-            
-            File dir = new File(uploadDir);
-            if (!dir.exists()) {
-                boolean created = dir.mkdirs();
-                if (!created) {
-                    resp.getWriter().write("fail: 无法创建上传目录");
-                    return;
-                }
-            }
-            
-            File target = new File(dir, fileName);
-            
-            // 使用兼容的方式复制文件
+
+            // 保存文件
+            File file = new File(uploadDir, newFileName);
             try (InputStream input = filePart.getInputStream();
-                 FileOutputStream output = new FileOutputStream(target)) {
-                byte[] buffer = new byte[8192];
-                int bytesRead;
-                while ((bytesRead = input.read(buffer)) != -1) {
-                    output.write(buffer, 0, bytesRead);
+                 FileOutputStream output = new FileOutputStream(file)) {
+                byte[] buffer = new byte[1024];
+                int length;
+                while ((length = input.read(buffer)) > 0) {
+                    output.write(buffer, 0, length);
                 }
             }
-            
-            String fileUrl = req.getContextPath() + "/upload/" + fileName;
+
+            // 构建可访问的URL路径
+            String contextPath = req.getContextPath();
+            if (!contextPath.endsWith("/")) {
+                contextPath += "/";
+            }
+
+            // 构建URL（相对路径，更稳定）
+            String fileUrl = contextPath + UPLOAD_DIR + "/" + datePath + "/" + newFileName;
+
+            // 返回URL给前端
             resp.getWriter().write(fileUrl);
+
         } catch (Exception e) {
             e.printStackTrace();
-            resp.getWriter().write("fail: " + e.getMessage());
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            resp.getWriter().write("fail");
         }
     }
-    
-    /**
-     * 兼容Tomcat 7的方法获取文件名
-     */
+
     private String getFileName(Part part) {
         String contentDisposition = part.getHeader("content-disposition");
-        if (contentDisposition != null) {
-            String[] tokens = contentDisposition.split(";");
-            for (String token : tokens) {
-                if (token.trim().startsWith("filename")) {
-                    String fileName = token.substring(token.indexOf("=") + 1).trim();
-                    // 去除引号
-                    if (fileName.startsWith("\"") && fileName.endsWith("\"")) {
-                        fileName = fileName.substring(1, fileName.length() - 1);
-                    }
-                    return fileName;
-                }
+        String[] items = contentDisposition.split(";");
+        for (String item : items) {
+            if (item.trim().startsWith("filename")) {
+                return item.substring(item.indexOf("=") + 2, item.length() - 1);
             }
         }
-        // 尝试使用反射调用getSubmittedFileName（如果可用）
-        try {
-            java.lang.reflect.Method method = part.getClass().getMethod("getSubmittedFileName");
-            return (String) method.invoke(part);
-        } catch (Exception e) {
-            // 方法不存在，返回null
-            return null;
+        return "unknown";
+    }
+
+    private boolean isImageFile(String fileName) {
+        String[] allowedExtensions = {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"};
+        fileName = fileName.toLowerCase();
+        for (String ext : allowedExtensions) {
+            if (fileName.endsWith(ext)) {
+                return true;
+            }
         }
+        return false;
+    }
+
+    private String generateUniqueFileName(String originalFileName) {
+        // 获取文件扩展名
+        String extension = "";
+        int dotIndex = originalFileName.lastIndexOf('.');
+        if (dotIndex > 0 && dotIndex < originalFileName.length() - 1) {
+            extension = originalFileName.substring(dotIndex);
+        }
+
+        // 使用UUID生成唯一文件名
+        return UUID.randomUUID().toString() + extension;
     }
 }
-
-
-
