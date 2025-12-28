@@ -406,7 +406,22 @@
 </nav>
 <div class="container mt-4">
     <h3>店铺后台 - ${shop.name}</h3>
-    <p>状态：<span class="badge ${shop.status == 'NORMAL' ? 'bg-success' : shop.status == 'PENDING' ? 'bg-warning' : 'bg-danger'}">${shop.status}</span></p>
+    <!-- 修改店铺状态显示为中文 -->
+    <p>状态：
+        <span class="badge
+            ${shop.status == 'NORMAL' ? 'bg-success' : ''}
+            ${shop.status == 'PENDING' ? 'bg-warning' : ''}
+            ${shop.status == 'REJECTED' ? 'bg-danger' : ''}
+            ${shop.status == 'CLOSED' ? 'bg-secondary' : ''}">
+            <c:choose>
+                <c:when test="${shop.status == 'NORMAL'}">正常营业</c:when>
+                <c:when test="${shop.status == 'PENDING'}">待审核</c:when>
+                <c:when test="${shop.status == 'REJECTED'}">已拒绝</c:when>
+                <c:when test="${shop.status == 'CLOSED'}">已关闭</c:when>
+                <c:otherwise>${shop.status}</c:otherwise>
+            </c:choose>
+        </span>
+    </p>
 
     <!-- 统计报表 -->
     <c:if test="${not empty statistics}">
@@ -639,7 +654,14 @@
                                         </form>
                                     </td>
                                     <td>
-                                        <span class="badge ${p.status == 'ON_SALE' ? 'bg-success' : 'bg-secondary'}">${p.status == 'ON_SALE' ? '在售' : '下架'}</span>
+                                            <span class="badge ${p.status == 'ON_SALE' ? 'bg-success' : 'bg-secondary'}">
+                                                <c:choose>
+                                                    <c:when test="${p.status == 'ON_SALE'}">在售</c:when>
+                                                    <c:when test="${p.status == 'OFF_SHELF'}">下架</c:when>
+                                                    <c:when test="${p.status == 'DELETED'}">已删除</c:when>
+                                                    <c:otherwise>${p.status}</c:otherwise>
+                                                </c:choose>
+                                            </span>
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm">
@@ -795,7 +817,15 @@
                                     ${order.status == 'RECEIVED' ? 'bg-success' : ''}
                                     ${order.status == 'CANCELLED' ? 'bg-danger' : ''}
                                     ${order.status == 'COMMENTED' ? 'bg-success' : ''}">
-                                        ${order.status}
+                                    <c:choose>
+                                        <c:when test="${order.status == 'WAIT_PAY'}">待付款</c:when>
+                                        <c:when test="${order.status == 'PAID'}">已付款</c:when>
+                                        <c:when test="${order.status == 'SHIPPED'}">已发货</c:when>
+                                        <c:when test="${order.status == 'RECEIVED'}">已收货</c:when>
+                                        <c:when test="${order.status == 'CANCELLED'}">已取消</c:when>
+                                        <c:when test="${order.status == 'COMMENTED'}">已评价</c:when>
+                                        <c:otherwise>${order.status}</c:otherwise>
+                                    </c:choose>
                                 </span>
                             </div>
                             <div><strong>地址：</strong>${order.address}</div>
