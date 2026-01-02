@@ -126,13 +126,21 @@ public class UserDao {
         return 0;
     }
 
+    // 修改 save 方法，确保角色被正确设置
     public int save(User user) {
-        String sql = "INSERT INTO user(username,password,role,email,phone,status) VALUES(?,?,?,?,?,?)";
+        String sql = "INSERT INTO user(username, password, role, email, phone, status) VALUES(?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, user.getUsername());
             ps.setString(2, user.getPassword());
-            ps.setString(3, user.getRole() != null ? user.getRole() : "CUSTOMER");
+
+            // 确保角色被正确设置，如果没有指定角色则设置为 CUSTOMER
+            String role = user.getRole();
+            if (role == null || role.trim().isEmpty()) {
+                role = "CUSTOMER";
+            }
+            ps.setString(3, role);
+
             ps.setString(4, user.getEmail());
             ps.setString(5, user.getPhone());
             ps.setInt(6, user.getStatus() != null ? user.getStatus() : 1);

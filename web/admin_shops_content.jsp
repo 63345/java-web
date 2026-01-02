@@ -3,14 +3,14 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <div class="container-fluid">
     <!-- 消息提示 -->
-    <c:if test="${not empty param.msg}">
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <c:if test="${not empty param.success}">
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
             <c:choose>
-                <c:when test="${param.msg == 'customer_added'}">
-                    <i class="fas fa-check-circle me-2"></i>顾客添加成功！
+                <c:when test="${param.success == 'shop_deleted'}">
+                    <i class="fas fa-check-circle me-2"></i>店铺删除成功！
                 </c:when>
-                <c:when test="${param.msg == 'shop_added'}">
-                    <i class="fas fa-check-circle me-2"></i>店铺添加成功！
+                <c:when test="${param.success == 'user_deleted'}">
+                    <i class="fas fa-check-circle me-2"></i>顾客删除成功！
                 </c:when>
             </c:choose>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -18,8 +18,17 @@
     </c:if>
 
     <c:if test="${not empty param.error}">
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
             <c:choose>
+                <c:when test="${param.error == 'shop_delete_failed'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>店铺删除失败，请重试！
+                </c:when>
+                <c:when test="${param.error == 'user_delete_failed'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>顾客删除失败，请重试！
+                </c:when>
+                <c:when test="${param.error == 'system_error'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>系统错误，请稍后重试！
+                </c:when>
                 <c:when test="${param.error == 'customer_add_failed'}">
                     <i class="fas fa-exclamation-circle me-2"></i>顾客添加失败，请重试！
                 </c:when>
@@ -36,6 +45,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     </c:if>
+
     <!-- 页面标题和搜索 -->
     <div class="page-header mb-4">
         <div class="row align-items-center">
@@ -139,7 +149,6 @@
     </div>
 
     <!-- 筛选标签 -->
-    <!-- 在筛选标签部分添加 -->
     <div class="filter-tabs mb-4">
         <div class="btn-group" role="group">
             <a href="admin?action=shops" class="btn ${empty param.status ? 'btn-primary' : 'btn-outline-primary'}">
@@ -353,7 +362,7 @@
                 <h5 class="modal-title">拒绝店铺申请</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form id="rejectForm" method="post" action="admin">
+            <form id="rejectForm" method="post" action="${pageContext.request.contextPath}/admin">
                 <input type="hidden" name="action" value="shopStatus">
                 <input type="hidden" name="status" value="REJECTED">
                 <input type="hidden" name="shopId" id="rejectShopId">
@@ -393,7 +402,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                <form id="deleteForm" method="post" action="admin" style="display: inline;">
+                <form id="deleteForm" method="post" action="${pageContext.request.contextPath}/admin" style="display: inline;">
                     <input type="hidden" name="action" value="deleteShop">
                     <input type="hidden" name="shopId" id="deleteShopId">
                     <input type="hidden" name="redirect" value="${pageContext.request.queryString}">

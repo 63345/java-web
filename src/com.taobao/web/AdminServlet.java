@@ -178,17 +178,19 @@ public class AdminServlet extends HttpServlet {
             }
         }
 
-        // 获取顾客列表
+        // 获取顾客列表 - 使用修正后的逻辑
         List<User> customers;
         if (keyword != null && !keyword.trim().isEmpty()) {
             customers = adminService.searchCustomers(keyword);
             req.setAttribute("keyword", keyword);
-        } else if ("active".equals(status)) {
-            customers = adminService.listCustomersByStatus(1);
-        } else if ("inactive".equals(status)) {
-            customers = adminService.listCustomersByStatus(0);
         } else {
-            customers = adminService.listCustomers();
+            if ("active".equals(status)) {
+                customers = adminService.listCustomersByStatus(1);
+            } else if ("inactive".equals(status)) {
+                customers = adminService.listCustomersByStatus(0);
+            } else {
+                customers = adminService.listCustomers();
+            }
         }
 
         // 为每个顾客添加统计信息
@@ -575,22 +577,62 @@ public class AdminServlet extends HttpServlet {
         } else if ("deleteShop".equals(action)) {
             Long shopId = Long.parseLong(req.getParameter("shopId"));
             String redirect = req.getParameter("redirect");
-            adminService.deleteShop(shopId);
 
-            if (redirect != null && !redirect.isEmpty()) {
-                resp.sendRedirect(req.getContextPath() + "/admin" + redirect);
-            } else {
-                resp.sendRedirect(req.getContextPath() + "/admin?action=shops");
+            System.out.println("开始删除店铺，shopId: " + shopId);
+            try {
+                boolean success = adminService.deleteShop(shopId);
+                if (success) {
+                    System.out.println("店铺删除成功");
+                    // 获取当前页面参数
+                    String currentAction = "shops";
+                    if (redirect != null && !redirect.isEmpty()) {
+                        // 解析重定向参数
+                        if (redirect.contains("action=")) {
+                            int start = redirect.indexOf("action=") + 7;
+                            int end = redirect.indexOf("&", start);
+                            if (end == -1) end = redirect.length();
+                            currentAction = redirect.substring(start, end);
+                        }
+                    }
+                    resp.sendRedirect(req.getContextPath() + "/admin?action=" + currentAction + "&success=shop_deleted");
+                } else {
+                    System.out.println("店铺删除失败");
+                    resp.sendRedirect(req.getContextPath() + "/admin?action=shops&error=shop_delete_failed");
+                }
+            } catch (Exception e) {
+                System.err.println("删除店铺时发生异常:");
+                e.printStackTrace();
+                resp.sendRedirect(req.getContextPath() + "/admin?action=shops&error=system_error");
             }
         } else if ("deleteUser".equals(action)) {
             Long userId = Long.parseLong(req.getParameter("userId"));
             String redirect = req.getParameter("redirect");
-            adminService.deleteUser(userId);
 
-            if (redirect != null && !redirect.isEmpty()) {
-                resp.sendRedirect(req.getContextPath() + "/admin" + redirect);
-            } else {
-                resp.sendRedirect(req.getContextPath() + "/admin?action=customers");
+            System.out.println("开始删除用户，userId: " + userId);
+            try {
+                boolean success = adminService.deleteUser(userId);
+                if (success) {
+                    System.out.println("用户删除成功");
+                    // 获取当前页面参数
+                    String currentAction = "customers";
+                    if (redirect != null && !redirect.isEmpty()) {
+                        // 解析重定向参数
+                        if (redirect.contains("action=")) {
+                            int start = redirect.indexOf("action=") + 7;
+                            int end = redirect.indexOf("&", start);
+                            if (end == -1) end = redirect.length();
+                            currentAction = redirect.substring(start, end);
+                        }
+                    }
+                    resp.sendRedirect(req.getContextPath() + "/admin?action=" + currentAction + "&success=user_deleted");
+                } else {
+                    System.out.println("用户删除失败");
+                    resp.sendRedirect(req.getContextPath() + "/admin?action=customers&error=user_delete_failed");
+                }
+            } catch (Exception e) {
+                System.err.println("删除用户时发生异常:");
+                e.printStackTrace();
+                resp.sendRedirect(req.getContextPath() + "/admin?action=customers&error=system_error");
             }
         } else if ("addCustomer".equals(action)) {
             addCustomer(req, resp);
@@ -613,7 +655,7 @@ public class AdminServlet extends HttpServlet {
         user.setEmail(email);
         user.setPhone(phone);
         user.setStatus(status);
-        user.setRole("CUSTOMER");
+        user.setRole("CUSTOMER"); // 明确设置角色为CUSTOMER
 
         // 调用UserService注册用户
         boolean success = userService.register(user);

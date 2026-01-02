@@ -149,121 +149,157 @@ public class AdminService {
     }
 
     public boolean deleteShop(Long shopId) {
-        String sql = "DELETE FROM shop WHERE id = ?";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, shopId);
-            return ps.executeUpdate() > 0;
+        System.out.println("AdminService.deleteShop() - 开始删除店铺: " + shopId);
+        try {
+            // 先尝试删除店铺相关的订单（如果有外键约束）
+            try {
+                String deleteOrdersSql = "DELETE FROM orders WHERE shop_id = ?";
+                try (Connection conn = DBUtil.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(deleteOrdersSql)) {
+                    ps.setLong(1, shopId);
+                    int orderCount = ps.executeUpdate();
+                    System.out.println("删除了 " + orderCount + " 条相关订单");
+                }
+            } catch (Exception e) {
+                System.out.println("删除店铺订单时出错（可能没有相关订单或外键约束）: " + e.getMessage());
+            }
+
+            // 删除店铺
+            String sql = "DELETE FROM shop WHERE id = ?";
+            try (Connection conn = DBUtil.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setLong(1, shopId);
+                int result = ps.executeUpdate();
+                System.out.println("AdminService.deleteShop() - 删除结果: " + result);
+                return result > 0;
+            }
         } catch (SQLException e) {
             e.printStackTrace();
+            System.err.println("AdminService.deleteShop() - SQL异常: " + e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("AdminService.deleteShop() - 异常: " + e.getMessage());
         }
         return false;
     }
 
+    // 全新的逻辑：获取所有非管理员用户，然后在Java代码中过滤
     public List<User> listCustomers() {
-        List<User> list = new ArrayList<>();
-        String sql = "SELECT * FROM user WHERE role='CUSTOMER' ORDER BY create_time DESC";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                User user = new User();
-                user.setId(rs.getLong("id"));
-                user.setUsername(rs.getString("username"));
-                user.setEmail(rs.getString("email"));
-                user.setPhone(rs.getString("phone"));
-                user.setStatus(rs.getInt("status"));
-                user.setRole(rs.getString("role"));
-                user.setCreateTime(rs.getTimestamp("create_time"));
-                list.add(user);
+        List<User> allUsers = userDao.findAll();
+        List<User> customers = new ArrayList<>();
+
+        for (User user : allUsers) {
+            // 排除管理员
+            if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+                continue;
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
+            // 检查是否为顾客（CUSTOMER 或 SHOP）
+            if (user.getRole() == null ||
+                    user.getRole().trim().isEmpty() ||
+                    user.getRole().equalsIgnoreCase("CUSTOMER") ||
+                    user.getRole().equalsIgnoreCase("SHOP")) {
+                customers.add(user);
+            }
         }
-        return list;
+
+        // 按创建时间倒序排序
+        customers.sort((u1, u2) -> {
+            if (u1.getCreateTime() == null || u2.getCreateTime() == null) {
+                return 0;
+            }
+            return u2.getCreateTime().compareTo(u1.getCreateTime());
+        });
+
+        return customers;
     }
 
     public List<User> listCustomersByStatus(int status) {
-        List<User> list = new ArrayList<>();
-        String sql = "SELECT * FROM user WHERE role='CUSTOMER' AND status = ? ORDER BY create_time DESC";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, status);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                User user = new User();
-                user.setId(rs.getLong("id"));
-                user.setUsername(rs.getString("username"));
-                user.setEmail(rs.getString("email"));
-                user.setPhone(rs.getString("phone"));
-                user.setStatus(rs.getInt("status"));
-                user.setRole(rs.getString("role"));
-                user.setCreateTime(rs.getTimestamp("create_time"));
-                list.add(user);
+        List<User> allCustomers = listCustomers();
+        List<User> filteredCustomers = new ArrayList<>();
+
+        for (User user : allCustomers) {
+            if (user.getStatus() != null && user.getStatus() == status) {
+                filteredCustomers.add(user);
             }
-            rs.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
-        return list;
+
+        return filteredCustomers;
     }
 
     public List<User> searchCustomers(String keyword) {
-        List<User> list = new ArrayList<>();
         if (keyword == null || keyword.trim().isEmpty()) {
             return listCustomers();
         }
 
-        String sql = "SELECT * FROM user WHERE (username LIKE ? OR email LIKE ? OR phone LIKE ?) ORDER BY create_time DESC";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            String searchPattern = "%" + keyword + "%";
-            ps.setString(1, searchPattern);
-            ps.setString(2, searchPattern);
-            ps.setString(3, searchPattern);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                User user = new User();
-                user.setId(rs.getLong("id"));
-                user.setUsername(rs.getString("username"));
-                user.setEmail(rs.getString("email"));
-                user.setPhone(rs.getString("phone"));
-                user.setStatus(rs.getInt("status"));
-                user.setRole(rs.getString("role"));
-                user.setCreateTime(rs.getTimestamp("create_time"));
-                list.add(user);
+        List<User> allUsers = userDao.search(keyword);
+        List<User> filteredCustomers = new ArrayList<>();
+
+        for (User user : allUsers) {
+            // 排除管理员
+            if (user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+                continue;
             }
-            rs.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
+            // 检查是否为顾客
+            if (user.getRole() == null ||
+                    user.getRole().trim().isEmpty() ||
+                    user.getRole().equalsIgnoreCase("CUSTOMER") ||
+                    user.getRole().equalsIgnoreCase("SHOP")) {
+                filteredCustomers.add(user);
+            }
         }
-        return list;
+
+        // 按创建时间倒序排序
+        filteredCustomers.sort((u1, u2) -> {
+            if (u1.getCreateTime() == null || u2.getCreateTime() == null) {
+                return 0;
+            }
+            return u2.getCreateTime().compareTo(u1.getCreateTime());
+        });
+
+        return filteredCustomers;
     }
 
     public boolean changeUserStatus(Long userId, int status) {
-        String sql = "UPDATE user SET status = ? WHERE id = ?";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, status);
-            ps.setLong(2, userId);
-            return ps.executeUpdate() > 0;
+        return userDao.updateStatus(userId, status) > 0;
+    }
+
+    public boolean deleteUser(Long userId) {
+        System.out.println("AdminService.deleteUser() - 开始删除用户: " + userId);
+
+        // 先检查用户角色，如果是管理员则不允许删除
+        User user = userDao.findById(userId);
+        if (user != null && user.getRole() != null && user.getRole().equalsIgnoreCase("ADMIN")) {
+            System.out.println("AdminService.deleteUser() - 不能删除管理员用户: " + userId);
+            return false;
+        }
+
+        try {
+            // 先检查用户是否有店铺，如果有店铺需要先处理
+            String findShopSql = "SELECT id FROM shop WHERE owner_id = ?";
+            try (Connection conn = DBUtil.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(findShopSql)) {
+                ps.setLong(1, userId);
+                ResultSet rs = ps.executeQuery();
+                if (rs.next()) {
+                    System.out.println("用户拥有店铺，不能直接删除用户");
+                    return false; // 用户有店铺，不能直接删除
+                }
+            }
+
+            System.out.println("AdminService.deleteUser() - 调用userDao.delete()");
+            int result = userDao.delete(userId);
+            System.out.println("AdminService.deleteUser() - 删除结果: " + result);
+            return result > 0;
         } catch (SQLException e) {
             e.printStackTrace();
+            System.err.println("AdminService.deleteUser() - SQL异常: " + e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("AdminService.deleteUser() - 异常: " + e.getMessage());
         }
         return false;
     }
 
-    public boolean deleteUser(Long userId) {
-        String sql = "DELETE FROM user WHERE id = ? AND role='CUSTOMER'";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, userId);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return false;
-    }
 
     public Shop getShopWithOwner(Long shopId) {
         String sql = "SELECT s.*, u.username as owner_name, u.email as owner_email, u.phone as owner_phone FROM shop s LEFT JOIN user u ON s.owner_id = u.id WHERE s.id = ?";
@@ -392,16 +428,47 @@ public class AdminService {
         Map<String, Object> stats = new HashMap<>();
 
         try (Connection conn = DBUtil.getConnection()) {
-            // 用户统计
-            String userSql = "SELECT role, COUNT(*) as count FROM user GROUP BY role";
-            try (PreparedStatement ps = conn.prepareStatement(userSql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    String role = rs.getString("role");
-                    int count = rs.getInt("count");
-                    stats.put(role + "Count", count);
+            // 获取所有非管理员用户（顾客）的统计信息
+            List<User> allCustomers = listCustomers();
+            int totalCustomers = allCustomers.size();
+            int activeCustomers = 0;
+            int inactiveCustomers = 0;
+
+            for (User customer : allCustomers) {
+                if (customer.getStatus() != null && customer.getStatus() == 1) {
+                    activeCustomers++;
+                } else {
+                    inactiveCustomers++;
                 }
             }
+
+            // 保存统计信息
+            stats.put("CUSTOMERCount", totalCustomers);
+            stats.put("totalCustomers", totalCustomers); // 添加一个一致的键名
+            stats.put("activeUsers", activeCustomers);
+            stats.put("activeCustomers", activeCustomers); // 添加一个一致的键名
+            stats.put("inactiveUsers", inactiveCustomers);
+            stats.put("inactiveCustomers", inactiveCustomers); // 添加一个一致的键名
+
+            // 单独统计管理员和店主数量
+            int adminCount = 0;
+            int shopOwnerCount = 0;
+            List<User> allUsers = userDao.findAll();
+
+            for (User user : allUsers) {
+                String role = user.getRole();
+                if (role != null) {
+                    if (role.equalsIgnoreCase("ADMIN")) {
+                        adminCount++;
+                    } else if (role.equalsIgnoreCase("SHOP")) {
+                        shopOwnerCount++;
+                    }
+                }
+            }
+
+            stats.put("ADMINCount", adminCount);
+            stats.put("SHOPCount", shopOwnerCount);
+            stats.put("totalUsers", allUsers.size()); // 所有用户总数
 
             // 店铺统计
             String shopSql = "SELECT status, COUNT(*) as count FROM shop GROUP BY status";
@@ -410,7 +477,19 @@ public class AdminService {
                 while (rs.next()) {
                     String status = rs.getString("status");
                     int count = rs.getInt("count");
-                    stats.put(status + "ShopCount", count);
+                    if ("PENDING".equals(status)) {
+                        stats.put("PENDINGShopCount", count);
+                        stats.put("pendingShops", count);
+                    } else if ("NORMAL".equals(status)) {
+                        stats.put("NORMALShopCount", count);
+                        stats.put("normalShops", count);
+                    } else if ("CLOSED".equals(status)) {
+                        stats.put("CLOSEDShopCount", count);
+                        stats.put("closedShops", count);
+                    } else if ("REJECTED".equals(status)) {
+                        stats.put("REJECTEDShopCount", count);
+                        stats.put("rejectedShops", count);
+                    }
                 }
             }
 
@@ -420,6 +499,7 @@ public class AdminService {
                  ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     stats.put("totalShopCount", rs.getInt("total"));
+                    stats.put("totalShops", rs.getInt("total"));
                 }
             }
 
@@ -439,6 +519,7 @@ public class AdminService {
                 if (rs.next()) {
                     stats.put("todayOrderCount", rs.getInt("count"));
                     stats.put("todayOrderTotal", String.format("%.2f", rs.getDouble("total")));
+                    stats.put("todayAmount", String.format("%.2f", rs.getDouble("total")));
                 }
             }
 
@@ -447,8 +528,12 @@ public class AdminService {
             try (PreparedStatement ps = conn.prepareStatement(orderSql);
                  ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    stats.put("totalOrderCount", rs.getInt("count"));
-                    stats.put("totalOrderAmount", String.format("%.2f", rs.getDouble("total")));
+                    int orderCount = rs.getInt("count");
+                    double totalAmount = rs.getDouble("total");
+                    stats.put("totalOrderCount", orderCount);
+                    stats.put("orderCount", orderCount); // 仪表盘需要的字段
+                    stats.put("totalOrderAmount", String.format("%.2f", totalAmount));
+                    stats.put("totalAmount", String.format("%.2f", totalAmount));
                 }
             }
 
@@ -469,17 +554,31 @@ public class AdminService {
         // 设置默认值
         stats.putIfAbsent("ADMINCount", 0);
         stats.putIfAbsent("CUSTOMERCount", 0);
+        stats.putIfAbsent("totalCustomers", 0);
         stats.putIfAbsent("SHOPCount", 0);
+        stats.putIfAbsent("totalUsers", 0);
+        stats.putIfAbsent("activeUsers", 0);
+        stats.putIfAbsent("activeCustomers", 0);
+        stats.putIfAbsent("inactiveUsers", 0);
+        stats.putIfAbsent("inactiveCustomers", 0);
         stats.putIfAbsent("PENDINGShopCount", 0);
         stats.putIfAbsent("NORMALShopCount", 0);
         stats.putIfAbsent("CLOSEDShopCount", 0);
         stats.putIfAbsent("REJECTEDShopCount", 0);
+        stats.putIfAbsent("pendingShops", 0);
+        stats.putIfAbsent("normalShops", 0);
+        stats.putIfAbsent("closedShops", 0);
+        stats.putIfAbsent("rejectedShops", 0);
         stats.putIfAbsent("totalShopCount", 0);
+        stats.putIfAbsent("totalShops", 0);
         stats.putIfAbsent("todayUserCount", 0);
         stats.putIfAbsent("todayOrderCount", 0);
         stats.putIfAbsent("todayOrderTotal", "0.00");
+        stats.putIfAbsent("todayAmount", "0.00");
         stats.putIfAbsent("totalOrderCount", 0);
+        stats.putIfAbsent("orderCount", 0);
         stats.putIfAbsent("totalOrderAmount", "0.00");
+        stats.putIfAbsent("totalAmount", "0.00");
         stats.putIfAbsent("totalProductCount", 0);
         stats.putIfAbsent("onsaleProductCount", 0);
 

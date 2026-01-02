@@ -3,14 +3,20 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <div class="container-fluid">
     <!-- 消息提示 -->
-    <c:if test="${not empty param.msg}">
+    <c:if test="${not empty param.success}">
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <c:choose>
-                <c:when test="${param.msg == 'customer_added'}">
+                <c:when test="${param.success == 'customer_added'}">
                     <i class="fas fa-check-circle me-2"></i>顾客添加成功！
                 </c:when>
-                <c:when test="${param.msg == 'shop_added'}">
+                <c:when test="${param.success == 'shop_added'}">
                     <i class="fas fa-check-circle me-2"></i>店铺添加成功！
+                </c:when>
+                <c:when test="${param.success == 'user_deleted'}">
+                    <i class="fas fa-check-circle me-2"></i>顾客删除成功！
+                </c:when>
+                <c:when test="${param.success == 'shop_deleted'}">
+                    <i class="fas fa-check-circle me-2"></i>店铺删除成功！
                 </c:when>
             </c:choose>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -20,6 +26,15 @@
     <c:if test="${not empty param.error}">
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <c:choose>
+                <c:when test="${param.error == 'user_delete_failed'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>顾客删除失败，请重试！
+                </c:when>
+                <c:when test="${param.error == 'shop_delete_failed'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>店铺删除失败，请重试！
+                </c:when>
+                <c:when test="${param.error == 'system_error'}">
+                    <i class="fas fa-exclamation-circle me-2"></i>系统错误，请稍后重试！
+                </c:when>
                 <c:when test="${param.error == 'customer_add_failed'}">
                     <i class="fas fa-exclamation-circle me-2"></i>顾客添加失败，请重试！
                 </c:when>
@@ -36,6 +51,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     </c:if>
+
     <!-- 页面标题和搜索 -->
     <div class="page-header mb-4">
         <div class="row align-items-center">
@@ -63,7 +79,10 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">总顾客数</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.totalUsers}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.totalCustomers}</div>
+                            <div class="mt-2 mb-0 text-muted text-xs">
+                                <span class="text-muted">CUSTOMER: ${stats.CUSTOMERCount}</span>
+                            </div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-users fa-2x text-gray-300"></i>
@@ -79,7 +98,12 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">活跃顾客</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.activeUsers}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.activeCustomers}</div>
+                            <div class="mt-2 mb-0 text-muted text-xs">
+                                <span class="text-success">占比:
+                                    <fmt:formatNumber value="${stats.totalCustomers > 0 ? (stats.activeCustomers * 100 / stats.totalCustomers) : 0}" pattern="#,##0" />%
+                                </span>
+                            </div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-user-check fa-2x text-gray-300"></i>
@@ -95,7 +119,12 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">禁用顾客</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.inactiveUsers}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${stats.inactiveCustomers}</div>
+                            <div class="mt-2 mb-0 text-muted text-xs">
+                                <span class="text-danger">占比:
+                                    <fmt:formatNumber value="${stats.totalCustomers > 0 ? (stats.inactiveCustomers * 100 / stats.totalCustomers) : 0}" pattern="#,##0" />%
+                                </span>
+                            </div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-user-times fa-2x text-gray-300"></i>
@@ -111,7 +140,12 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">总消费额</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">￥<fmt:formatNumber value="${stats.totalAmount}" pattern="#,##0"/></div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">￥<fmt:formatNumber value="${stats.totalOrderAmount}" pattern="#,##0.00"/></div>
+                            <div class="mt-2 mb-0 text-muted text-xs">
+                                <span class="text-warning">人均:
+                                    ￥<fmt:formatNumber value="${stats.totalCustomers > 0 ? (stats.totalAmount / stats.totalCustomers) : 0}" pattern="#,##0.00"/>
+                                </span>
+                            </div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
@@ -169,6 +203,7 @@
                             <th width="80">用户ID</th>
                             <th>用户名</th>
                             <th>联系方式</th>
+                            <th>角色</th>
                             <th>状态</th>
                             <th>消费统计</th>
                             <th>注册时间</th>
@@ -194,6 +229,22 @@
                                 </td>
                                 <td>
                                     <c:choose>
+                                        <c:when test="${customer.role == 'CUSTOMER'}">
+                                            <span class="badge bg-primary">顾客</span>
+                                        </c:when>
+                                        <c:when test="${customer.role == 'SHOP'}">
+                                            <span class="badge bg-success">店主</span>
+                                        </c:when>
+                                        <c:when test="${empty customer.role}">
+                                            <span class="badge bg-secondary">未设置</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="badge bg-info">${customer.role}</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <td>
+                                    <c:choose>
                                         <c:when test="${customer.status == 1}">
                                             <span class="badge bg-success">活跃</span>
                                         </c:when>
@@ -207,7 +258,7 @@
                                         <span>${customer.orderCount} 订单</span>
                                     </div>
                                     <div>
-                                        ￥<fmt:formatNumber value="${customer.totalSpent}" pattern="#,##0"/>
+                                        ￥<fmt:formatNumber value="${customer.totalSpent}" pattern="#,##0.00"/>
                                     </div>
                                 </td>
                                 <td>
@@ -305,7 +356,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                <form id="deleteCustomerForm" method="post" action="admin" style="display: inline;">
+                <form id="deleteCustomerForm" method="post" action="${pageContext.request.contextPath}/admin" style="display: inline;">
                     <input type="hidden" name="action" value="deleteUser">
                     <input type="hidden" name="userId" id="deleteUserId">
                     <input type="hidden" name="redirect" value="${pageContext.request.queryString}">
