@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+         http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
+         version="3.1">
+
+    <display-name>TaobaoSimple</display-name>
+
+    <!-- 使用 @WebServlet 注解注册 Servlet，这里可以不再显式配置 -->
+
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <!-- 字符编码过滤器配置 -->
+    <filter>
+        <filter-name>CharacterEncodingFilter</filter-name>
+        <filter-class>com.taobao.web.CharacterEncodingFilter</filter-class>
+        <init-param>
+            <param-name>encoding</param-name>
+            <param-value>UTF-8</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>CharacterEncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+<!--    &lt;!&ndash; UploadServlet映射：支持/upload（POST）和/upload/*（GET） &ndash;&gt;-->
+<!--    <servlet>-->
+<!--        <servlet-name>UploadServlet</servlet-name>-->
+<!--        <servlet-class>com.taobao.web.UploadServlet</servlet-class>-->
+<!--        <multipart-config>-->
+<!--            <max-file-size>10485760</max-file-size>-->
+<!--            <max-request-size>10485760</max-request-size>-->
+<!--        </multipart-config>-->
+<!--    </servlet>-->
+<!--    <servlet-mapping>-->
+<!--        <servlet-name>UploadServlet</servlet-name>-->
+<!--        <url-pattern>/upload</url-pattern>-->
+<!--    </servlet-mapping>-->
+<!--    <servlet-mapping>-->
+<!--        <servlet-name>UploadServlet</servlet-name>-->
+<!--        <url-pattern>/upload/*</url-pattern>-->
+<!--    </servlet-mapping>-->
+
+</web-app>
+
+
+

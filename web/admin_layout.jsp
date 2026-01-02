@@ -249,9 +249,6 @@
             <li class="${active == 'customers' ? 'active' : ''}">
                 <a href="admin?action=customers"><i class="fas fa-users"></i> 顾客管理</a>
             </li>
-            <li>
-                <a href="index.jsp"><i class="fas fa-home"></i> 返回首页</a>
-            </li>
         </ul>
     </nav>
 

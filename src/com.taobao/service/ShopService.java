@@ -36,8 +36,30 @@ public class ShopService {
         return shopDao.updateProfile(shop) > 0;
     }
 
+    // 更新店铺信息（包括状态和拒绝原因）
     public boolean updateShop(Shop shop) {
-        return updateShopProfile(shop);
+        try {
+            // 首先更新基本资料
+            boolean profileUpdated = shopDao.updateProfile(shop) > 0;
+
+            // 如果有状态变更，更新状态
+            if (shop.getStatus() != null) {
+                boolean statusUpdated = shopDao.updateStatus(shop.getId(), shop.getStatus()) > 0;
+
+                // 如果是拒绝状态且有拒绝原因，更新拒绝原因
+                if ("REJECTED".equals(shop.getStatus()) && shop.getRejectReason() != null) {
+                    boolean reasonUpdated = shopDao.updateRejectReason(shop.getId(), shop.getRejectReason()) > 0;
+                    return profileUpdated && statusUpdated && reasonUpdated;
+                }
+
+                return profileUpdated && statusUpdated;
+            }
+
+            return profileUpdated;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     // 获取店主对应的店铺

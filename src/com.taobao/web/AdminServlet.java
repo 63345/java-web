@@ -63,6 +63,12 @@ public class AdminServlet extends HttpServlet {
             case "searchUsers":
                 searchUsers(req, resp);
                 break;
+            case "updateShop":
+                updateShop(req, resp);
+                break;
+            case "updateUser":
+                updateUser(req, resp);
+                break;
             default:
                 showDashboard(req, resp);
         }
@@ -268,6 +274,15 @@ public class AdminServlet extends HttpServlet {
                     StringBuilder html = new StringBuilder();
                     html.append("<div class='row'>");
 
+                    // 编辑按钮
+                    html.append("<div class='col-12 mb-3'>");
+                    html.append("<div class='d-flex justify-content-end'>");
+                    html.append("<button class='btn btn-primary me-2' onclick='editShopInfo(").append(shopId).append(")'>");
+                    html.append("<i class='fas fa-edit me-1'></i>编辑店铺信息");
+                    html.append("</button>");
+                    html.append("</div>");
+                    html.append("</div>");
+
                     // 左侧店铺信息
                     html.append("<div class='col-md-6'>");
                     html.append("<div class='card mb-3'>");
@@ -281,9 +296,10 @@ public class AdminServlet extends HttpServlet {
                     }
 
                     html.append("<table class='table table-borderless'>");
-                    html.append("<tr><th width='30%'>店铺名称:</th><td>").append(shop.getName()).append("</td></tr>");
+                    html.append("<tr><th width='30%'>店铺名称:</th><td><span id='shopNameView'>").append(shop.getName()).append("</span>");
+                    html.append("<input type='text' id='shopNameEdit' class='form-control form-control-sm d-none' value='").append(shop.getName()).append("'></td></tr>");
                     html.append("<tr><th>店铺ID:</th><td>").append(shop.getId()).append("</td></tr>");
-                    html.append("<tr><th>状态:</th><td>");
+                    html.append("<tr><th>状态:</th><td><span id='shopStatusView'>");
 
                     String statusClass = "";
                     switch (shop.getStatus()) {
@@ -294,19 +310,42 @@ public class AdminServlet extends HttpServlet {
                         default: statusClass = "badge bg-light text-dark";
                     }
                     html.append("<span class='").append(statusClass).append("'>").append(shop.getStatus()).append("</span>");
-                    html.append("</td></tr>");
+                    html.append("</span>");
+                    html.append("<select id='shopStatusEdit' class='form-select form-select-sm d-none'>");
+                    html.append("<option value='PENDING'").append("PENDING".equals(shop.getStatus()) ? " selected" : "").append(">待审核</option>");
+                    html.append("<option value='NORMAL'").append("NORMAL".equals(shop.getStatus()) ? " selected" : "").append(">正常</option>");
+                    html.append("<option value='CLOSED'").append("CLOSED".equals(shop.getStatus()) ? " selected" : "").append(">已关闭</option>");
+                    html.append("<option value='REJECTED'").append("REJECTED".equals(shop.getStatus()) ? " selected" : "").append(">已拒绝</option>");
+                    html.append("</select></td></tr>");
 
                     if (shop.getRejectReason() != null && !shop.getRejectReason().isEmpty()) {
-                        html.append("<tr><th>拒绝原因:</th><td>").append(shop.getRejectReason()).append("</td></tr>");
+                        html.append("<tr><th>拒绝原因:</th><td><span id='shopRejectReasonView'>").append(shop.getRejectReason()).append("</span>");
+                        html.append("<input type='text' id='shopRejectReasonEdit' class='form-control form-control-sm d-none' value='").append(shop.getRejectReason()).append("'></td></tr>");
                     }
 
                     html.append("<tr><th>创建时间:</th><td>").append(shop.getCreateTime()).append("</td></tr>");
+                    html.append("<tr><th>分类:</th><td><span id='shopCategoryView'>").append(shop.getCategory() != null ? shop.getCategory() : "未设置").append("</span>");
+                    html.append("<select id='shopCategoryEdit' class='form-select form-select-sm d-none'>");
+                    html.append("<option value='fashion'>服装服饰</option>");
+                    html.append("<option value='electronics'>电子产品</option>");
+                    html.append("<option value='home'>家居用品</option>");
+                    html.append("<option value='beauty'>美妆护肤</option>");
+                    html.append("<option value='food'>食品饮料</option>");
+                    html.append("<option value='sports'>运动户外</option>");
+                    html.append("<option value='books'>图书音像</option>");
+                    html.append("<option value='others'>其他</option>");
+                    html.append("</select>");
+                    if (shop.getCategory() != null) {
+                        html.append("<script>document.getElementById('shopCategoryEdit').value='").append(shop.getCategory()).append("';</script>");
+                    }
+                    html.append("</td></tr>");
                     html.append("</table>");
 
                     if (shop.getDescription() != null && !shop.getDescription().isEmpty()) {
                         html.append("<div class='mt-3'>");
                         html.append("<h6>店铺描述</h6>");
-                        html.append("<div class='border rounded p-3 bg-light'>").append(shop.getDescription()).append("</div>");
+                        html.append("<div class='border rounded p-3 bg-light' id='shopDescriptionView'>").append(shop.getDescription()).append("</div>");
+                        html.append("<textarea id='shopDescriptionEdit' class='form-control d-none' rows='3'>").append(shop.getDescription()).append("</textarea>");
                         html.append("</div>");
                     }
 
@@ -360,6 +399,25 @@ public class AdminServlet extends HttpServlet {
 
                     html.append("</div></div></div></div></div>");
 
+                    // 编辑控制按钮
+                    html.append("<div class='row mt-3 d-none' id='editControls'>");
+                    html.append("<div class='col-12'>");
+                    html.append("<div class='d-flex justify-content-end gap-2'>");
+                    html.append("<button class='btn btn-secondary' onclick='cancelShopEdit()'>取消</button>");
+                    html.append("<button class='btn btn-success' onclick='saveShopInfo(").append(shopId).append(")'>保存更改</button>");
+                    html.append("</div>");
+                    html.append("</div>");
+                    html.append("</div>");
+
+                    // 移除所有JavaScript代码，函数已在JSP页面中定义
+                    // 只保留必要的内联脚本
+                    html.append("<script>");
+                    html.append("// 确保分类选择框默认值正确设置");
+                    html.append("if (document.getElementById('shopCategoryEdit') && '").append(shop.getCategory() != null ? shop.getCategory() : "").append("') {");
+                    html.append("  document.getElementById('shopCategoryEdit').value = '").append(shop.getCategory() != null ? shop.getCategory() : "").append("';");
+                    html.append("}");
+                    html.append("</script>");
+
                     resp.setContentType("text/html");
                     resp.getWriter().write(html.toString());
                     return;
@@ -371,7 +429,6 @@ public class AdminServlet extends HttpServlet {
         resp.setContentType("text/html");
         resp.getWriter().write("<div class='alert alert-danger'>店铺信息加载失败</div>");
     }
-
     private void showCustomerDetail(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String userIdStr = req.getParameter("userId");
         if (userIdStr != null && !userIdStr.trim().isEmpty()) {
@@ -395,6 +452,15 @@ public class AdminServlet extends HttpServlet {
                     StringBuilder html = new StringBuilder();
                     html.append("<div class='row'>");
 
+                    // 编辑按钮
+                    html.append("<div class='col-12 mb-3'>");
+                    html.append("<div class='d-flex justify-content-end'>");
+                    html.append("<button class='btn btn-primary me-2' onclick='editCustomerInfo(").append(userId).append(")'>");
+                    html.append("<i class='fas fa-edit me-1'></i>编辑用户信息");
+                    html.append("</button>");
+                    html.append("</div>");
+                    html.append("</div>");
+
                     // 左侧用户信息
                     html.append("<div class='col-md-6'>");
                     html.append("<div class='card mb-3'>");
@@ -405,22 +471,46 @@ public class AdminServlet extends HttpServlet {
                     html.append("<div class='customer-avatar mx-auto' style='width: 80px; height: 80px; font-size: 32px;'>");
                     html.append(customer.getUsername().substring(0, 1).toUpperCase());
                     html.append("</div>");
-                    html.append("<h4 class='mt-3'>").append(customer.getUsername()).append("</h4>");
+                    html.append("<h4 class='mt-3'><span id='customerUsernameView'>").append(customer.getUsername()).append("</span>");
+                    html.append("<input type='text' id='customerUsernameEdit' class='form-control d-none' value='").append(customer.getUsername()).append("'></h4>");
                     html.append("</div>");
 
                     html.append("<table class='table table-borderless'>");
                     html.append("<tr><th width='30%'>用户ID:</th><td>").append(customer.getId()).append("</td></tr>");
-                    html.append("<tr><th>邮箱:</th><td>").append(customer.getEmail()).append("</td></tr>");
-                    if (customer.getPhone() != null && !customer.getPhone().isEmpty()) {
-                        html.append("<tr><th>手机号:</th><td>").append(customer.getPhone()).append("</td></tr>");
-                    }
-                    html.append("<tr><th>状态:</th><td>");
+                    html.append("<tr><th>邮箱:</th><td><span id='customerEmailView'>").append(customer.getEmail()).append("</span>");
+                    html.append("<input type='email' id='customerEmailEdit' class='form-control form-control-sm d-none' value='").append(customer.getEmail()).append("'></td></tr>");
+
+                    html.append("<tr><th>手机号:</th><td><span id='customerPhoneView'>").append(customer.getPhone() != null ? customer.getPhone() : "未设置").append("</span>");
+                    html.append("<input type='tel' id='customerPhoneEdit' class='form-control form-control-sm d-none' value='").append(customer.getPhone() != null ? customer.getPhone() : "").append("'></td></tr>");
+
+                    html.append("<tr><th>状态:</th><td><span id='customerStatusView'>");
                     if (customer.getStatus() == 1) {
                         html.append("<span class='badge bg-success'>活跃</span>");
                     } else {
                         html.append("<span class='badge bg-danger'>禁用</span>");
                     }
-                    html.append("</td></tr>");
+                    html.append("</span>");
+                    html.append("<select id='customerStatusEdit' class='form-select form-select-sm d-none'>");
+                    html.append("<option value='1'").append(customer.getStatus() == 1 ? " selected" : "").append(">活跃</option>");
+                    html.append("<option value='0'").append(customer.getStatus() == 0 ? " selected" : "").append(">禁用</option>");
+                    html.append("</select></td></tr>");
+
+                    html.append("<tr><th>角色:</th><td><span id='customerRoleView'>");
+                    if (customer.getRole() == null || customer.getRole().isEmpty()) {
+                        html.append("<span class='badge bg-secondary'>未设置</span>");
+                    } else if ("CUSTOMER".equals(customer.getRole())) {
+                        html.append("<span class='badge bg-primary'>顾客</span>");
+                    } else if ("SHOP".equals(customer.getRole())) {
+                        html.append("<span class='badge bg-success'>店主</span>");
+                    } else {
+                        html.append("<span class='badge bg-info'>").append(customer.getRole()).append("</span>");
+                    }
+                    html.append("</span>");
+                    html.append("<select id='customerRoleEdit' class='form-select form-select-sm d-none'>");
+                    html.append("<option value='CUSTOMER'").append("CUSTOMER".equals(customer.getRole()) ? " selected" : "").append(">顾客</option>");
+                    html.append("<option value='SHOP'").append("SHOP".equals(customer.getRole()) ? " selected" : "").append(">店主</option>");
+                    html.append("</select></td></tr>");
+
                     html.append("<tr><th>注册时间:</th><td>").append(customer.getCreateTime()).append("</td></tr>");
                     html.append("</table>");
                     html.append("</div></div></div>");
@@ -483,6 +573,17 @@ public class AdminServlet extends HttpServlet {
 
                     html.append("</div></div></div></div>");
 
+                    // 编辑控制按钮
+                    html.append("<div class='row mt-3 d-none' id='editControls'>");
+                    html.append("<div class='col-12'>");
+                    html.append("<div class='d-flex justify-content-end gap-2'>");
+                    html.append("<button class='btn btn-secondary' onclick='cancelCustomerEdit()'>取消</button>");
+                    html.append("<button class='btn btn-success' onclick='saveCustomerInfo(").append(userId).append(")'>保存更改</button>");
+                    html.append("</div>");
+                    html.append("</div>");
+                    html.append("</div>");
+
+                    // 移除所有JavaScript代码，函数已在JSP页面中定义
                     resp.setContentType("text/html");
                     resp.getWriter().write(html.toString());
                     return;
@@ -638,6 +739,95 @@ public class AdminServlet extends HttpServlet {
             addCustomer(req, resp);
         } else if ("addShop".equals(action)) {
             addShop(req, resp);
+        } else if ("updateShop".equals(action)) {
+            updateShop(req, resp);
+        } else if ("updateUser".equals(action)) {
+            updateUser(req, resp);
+        }
+    }
+
+    // 新增：更新店铺信息
+    private void updateShop(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        try {
+            Long shopId = Long.parseLong(req.getParameter("shopId"));
+            String shopName = req.getParameter("shopName");
+            String shopStatus = req.getParameter("shopStatus");
+            String shopCategory = req.getParameter("shopCategory");
+            String shopDescription = req.getParameter("shopDescription");
+            String rejectReason = req.getParameter("rejectReason");
+
+            // 获取店铺
+            Shop shop = adminService.getShopWithOwner(shopId);
+            if (shop == null) {
+                resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+
+            // 更新店铺信息
+            shop.setName(shopName);
+            shop.setStatus(shopStatus);
+            shop.setCategory(shopCategory);
+            shop.setDescription(shopDescription);
+
+            // 如果是拒绝状态，需要设置拒绝原因
+            if ("REJECTED".equals(shopStatus) && rejectReason != null && !rejectReason.trim().isEmpty()) {
+                shop.setRejectReason(rejectReason);
+                // 调用拒绝方法
+                adminService.rejectShop(shopId, rejectReason);
+            } else {
+                // 调用状态更改方法
+                adminService.changeShopStatus(shopId, shopStatus);
+            }
+
+            // 更新其他信息
+            ShopService shopService = new ShopService();
+            boolean success = shopService.updateShop(shop);
+
+            if (success) {
+                resp.setStatus(HttpServletResponse.SC_OK);
+            } else {
+                resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    // 新增：更新用户信息
+    private void updateUser(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        try {
+            Long userId = Long.parseLong(req.getParameter("userId"));
+            String username = req.getParameter("username");
+            String email = req.getParameter("email");
+            String phone = req.getParameter("phone");
+            int status = Integer.parseInt(req.getParameter("status"));
+            String role = req.getParameter("role");
+
+            // 获取用户
+            User user = userService.getUserById(userId);
+            if (user == null) {
+                resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+
+            // 更新用户信息
+            user.setUsername(username);
+            user.setEmail(email);
+            user.setPhone(phone);
+            user.setStatus(status);
+            user.setRole(role);
+
+            boolean success = userService.updateUser(user);
+
+            if (success) {
+                resp.setStatus(HttpServletResponse.SC_OK);
+            } else {
+                resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
 

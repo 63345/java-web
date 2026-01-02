@@ -260,9 +260,6 @@
                                                 </small>
                                             </c:if>
                                         </c:when>
-                                        <c:otherwise>
-                                            <span class="badge bg-light text-dark">${shop.status}</span>
-                                        </c:otherwise>
                                     </c:choose>
                                 </td>
                                 <td>
@@ -354,6 +351,34 @@
     </div>
 </div>
 
+<!-- 店铺详情模态框 -->
+<div class="modal fade" id="shopDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-store me-2"></i>店铺详情
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" id="shopDetailContent">
+                <!-- AJAX加载的内容将显示在这里 -->
+                <div class="text-center p-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                    <p class="mt-3">正在加载店铺详情...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>关闭
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- 拒绝原因模态框 -->
 <div class="modal fade" id="rejectModal" tabindex="-1">
     <div class="modal-dialog">
@@ -429,15 +454,38 @@
 
     // 查看店铺详情
     function viewShopDetail(shopId) {
+        // 显示加载状态
+        const modalContent = document.getElementById('shopDetailContent');
+        modalContent.innerHTML = `
+            <div class="text-center p-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">加载中...</span>
+                </div>
+                <p class="mt-3">正在加载店铺详情...</p>
+            </div>
+        `;
+
+        const modal = new bootstrap.Modal(document.getElementById('shopDetailModal'));
+        modal.show();
+
         fetch('admin?action=shopDetail&shopId=' + shopId)
-            .then(response => response.text())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('网络响应异常');
+                }
+                return response.text();
+            })
             .then(html => {
-                document.getElementById('shopDetailContent').innerHTML = html;
-                new bootstrap.Modal(document.getElementById('shopDetailModal')).show();
+                modalContent.innerHTML = html;
             })
             .catch(error => {
                 console.error('加载店铺详情失败:', error);
-                alert('加载店铺详情失败，请稍后重试');
+                modalContent.innerHTML = `
+                    <div class="alert alert-danger m-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        加载店铺详情失败，请稍后重试
+                    </div>
+                `;
             });
     }
 
@@ -562,5 +610,132 @@
     function deleteShop(shopId) {
         document.getElementById('deleteShopId').value = shopId;
         new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+
+    // 店铺编辑相关函数 - 在主页面定义，确保全局可用
+    function editShopInfo(shopId) {
+        console.log('editShopInfo called with shopId:', shopId);
+
+        // 获取模态框内容区域
+        const modalContent = document.querySelector('#shopDetailContent');
+        if (!modalContent) {
+            console.error('Modal content not found');
+            return;
+        }
+
+        // 设置编辑状态
+        window.isEditingShop = true;
+
+        // 隐藏所有view元素
+        modalContent.querySelectorAll('[id$="View"]').forEach(el => {
+            el.classList.add('d-none');
+        });
+
+        // 显示所有edit元素
+        modalContent.querySelectorAll('[id$="Edit"]').forEach(el => {
+            el.classList.remove('d-none');
+        });
+
+        // 显示编辑控制按钮
+        const editControls = modalContent.querySelector('#editControls');
+        if (editControls) {
+            editControls.classList.remove('d-none');
+        }
+    }
+
+    function cancelShopEdit() {
+        console.log('cancelShopEdit called');
+
+        // 获取模态框内容区域
+        const modalContent = document.querySelector('#shopDetailContent');
+        if (!modalContent) return;
+
+        // 重置编辑状态
+        window.isEditingShop = false;
+
+        // 显示所有view元素
+        modalContent.querySelectorAll('[id$="View"]').forEach(el => {
+            el.classList.remove('d-none');
+        });
+
+        // 隐藏所有edit元素
+        modalContent.querySelectorAll('[id$="Edit"]').forEach(el => {
+            el.classList.add('d-none');
+        });
+
+        // 隐藏编辑控制按钮
+        const editControls = modalContent.querySelector('#editControls');
+        if (editControls) {
+            editControls.classList.add('d-none');
+        }
+    }
+
+    function saveShopInfo(shopId) {
+        console.log('saveShopInfo called with shopId:', shopId);
+
+        const modalContent = document.querySelector('#shopDetailContent');
+        if (!modalContent) return;
+
+        const shopName = modalContent.querySelector('#shopNameEdit') ? modalContent.querySelector('#shopNameEdit').value : '';
+        const shopStatus = modalContent.querySelector('#shopStatusEdit') ? modalContent.querySelector('#shopStatusEdit').value : '';
+        const shopCategory = modalContent.querySelector('#shopCategoryEdit') ? modalContent.querySelector('#shopCategoryEdit').value : '';
+        const shopDescription = modalContent.querySelector('#shopDescriptionEdit') ? modalContent.querySelector('#shopDescriptionEdit').value : '';
+        const shopRejectReason = modalContent.querySelector('#shopRejectReasonEdit') ? modalContent.querySelector('#shopRejectReasonEdit').value : '';
+
+        if (!shopName.trim()) {
+            alert('店铺名称不能为空');
+            return;
+        }
+
+        // 显示加载状态
+        const saveBtn = event.target;
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>保存中...';
+        saveBtn.disabled = true;
+
+        // 构建URL参数（改为传统的URL编码方式）
+        const params = new URLSearchParams();
+        params.append('action', 'updateShop');
+        params.append('shopId', shopId);
+        params.append('shopName', shopName);
+        params.append('shopStatus', shopStatus);
+        params.append('shopCategory', shopCategory);
+        if (shopDescription) {
+            params.append('shopDescription', shopDescription);
+        }
+        if (shopStatus === 'REJECTED' && shopRejectReason) {
+            params.append('rejectReason', shopRejectReason);
+        }
+
+        // 发送请求
+        fetch('admin', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: params.toString()
+        })
+            .then(response => {
+                if (response.ok) {
+                    // 刷新页面数据而不是仅更新模态框内容
+                    alert('店铺信息更新成功！');
+                    // 关闭模态框并刷新页面
+                    bootstrap.Modal.getInstance(document.getElementById('shopDetailModal')).hide();
+                    // 延迟刷新以确保模态框完全关闭
+                    setTimeout(() => {
+                        location.reload();
+                    }, 300);
+                } else {
+                    alert('更新失败，请重试！');
+                }
+            })
+            .catch(error => {
+                console.error('更新失败:', error);
+                alert('更新失败，请重试！');
+            })
+            .finally(() => {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            });
     }
 </script>

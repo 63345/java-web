@@ -85,6 +85,7 @@ public class ShopDao {
         return 0;
     }
 
+    // 更新店铺资料（包括分类）
     public int updateProfile(Shop shop) {
         String sql = "UPDATE shop SET name=?, description=?, logo=?, category=? WHERE id=?";
         try (Connection conn = DBUtil.getConnection();

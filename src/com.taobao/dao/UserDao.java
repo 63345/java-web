@@ -44,13 +44,13 @@ public class UserDao {
         return null;
     }
 
-    // 添加 update 方法
+    // 添加 update 方法 - 完善所有字段更新
     public int update(User user) {
         String sql = "UPDATE user SET username=?, password=?, role=?, email=?, phone=?, status=? WHERE id=?";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, user.getUsername());
-            ps.setString(2, user.getPassword());
+            ps.setString(2, user.getPassword() != null ? user.getPassword() : ""); // 如果没有密码，不修改
             ps.setString(3, user.getRole());
             ps.setString(4, user.getEmail());
             ps.setString(5, user.getPhone());

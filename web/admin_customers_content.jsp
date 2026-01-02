@@ -339,6 +339,34 @@
     </div>
 </div>
 
+<!-- 顾客详情模态框 -->
+<div class="modal fade" id="customerDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user me-2"></i>顾客详情
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" id="customerDetailContent">
+                <!-- AJAX加载的内容将显示在这里 -->
+                <div class="text-center p-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                    <p class="mt-3">正在加载顾客详情...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>关闭
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- 删除确认模态框 -->
 <div class="modal fade" id="deleteCustomerModal" tabindex="-1">
     <div class="modal-dialog">
@@ -383,18 +411,38 @@
 
     // 查看顾客详情
     function viewCustomerDetail(userId) {
+        // 显示加载状态
+        const modalContent = document.getElementById('customerDetailContent');
+        modalContent.innerHTML = `
+            <div class="text-center p-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">加载中...</span>
+                </div>
+                <p class="mt-3">正在加载顾客详情...</p>
+            </div>
+        `;
+
+        const modal = new bootstrap.Modal(document.getElementById('customerDetailModal'));
+        modal.show();
+
         fetch('admin?action=customerDetail&userId=' + userId)
-            .then(response => response.text())
-            .then(html => {
-                const modalContent = document.getElementById('customerDetailContent');
-                if (modalContent) {
-                    modalContent.innerHTML = html;
-                    new bootstrap.Modal(document.getElementById('customerDetailModal')).show();
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('网络响应异常');
                 }
+                return response.text();
+            })
+            .then(html => {
+                modalContent.innerHTML = html;
             })
             .catch(error => {
                 console.error('加载顾客详情失败:', error);
-                alert('加载顾客详情失败，请稍后重试');
+                modalContent.innerHTML = `
+                    <div class="alert alert-danger m-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        加载顾客详情失败，请稍后重试
+                    </div>
+                `;
             });
     }
 
@@ -476,5 +524,137 @@
     function deleteCustomer(userId) {
         document.getElementById('deleteUserId').value = userId;
         new bootstrap.Modal(document.getElementById('deleteCustomerModal')).show();
+    }
+
+    // 顾客编辑相关函数 - 在主页面定义，确保全局可用
+    function editCustomerInfo(userId) {
+        console.log('editCustomerInfo called with userId:', userId);
+
+        // 获取模态框内容区域
+        const modalContent = document.querySelector('#customerDetailContent');
+        if (!modalContent) {
+            console.error('Customer modal content not found');
+            return;
+        }
+
+        // 设置编辑状态
+        window.isEditingCustomer = true;
+
+        // 隐藏所有view元素
+        modalContent.querySelectorAll('[id$="View"]').forEach(el => {
+            el.classList.add('d-none');
+        });
+
+        // 显示所有edit元素
+        modalContent.querySelectorAll('[id$="Edit"]').forEach(el => {
+            el.classList.remove('d-none');
+        });
+
+        // 显示编辑控制按钮
+        const editControls = modalContent.querySelector('#editControls');
+        if (editControls) {
+            editControls.classList.remove('d-none');
+        }
+    }
+
+    function cancelCustomerEdit() {
+        console.log('cancelCustomerEdit called');
+
+        // 获取模态框内容区域
+        const modalContent = document.querySelector('#customerDetailContent');
+        if (!modalContent) return;
+
+        // 重置编辑状态
+        window.isEditingCustomer = false;
+
+        // 显示所有view元素
+        modalContent.querySelectorAll('[id$="View"]').forEach(el => {
+            el.classList.remove('d-none');
+        });
+
+        // 隐藏所有edit元素
+        modalContent.querySelectorAll('[id$="Edit"]').forEach(el => {
+            el.classList.add('d-none');
+        });
+
+        // 隐藏编辑控制按钮
+        const editControls = modalContent.querySelector('#editControls');
+        if (editControls) {
+            editControls.classList.add('d-none');
+        }
+    }
+
+    function saveCustomerInfo(userId) {
+        console.log('saveCustomerInfo called with userId:', userId);
+
+        const modalContent = document.querySelector('#customerDetailContent');
+        if (!modalContent) return;
+
+        const username = modalContent.querySelector('#customerUsernameEdit') ? modalContent.querySelector('#customerUsernameEdit').value : '';
+        const email = modalContent.querySelector('#customerEmailEdit') ? modalContent.querySelector('#customerEmailEdit').value : '';
+        const phone = modalContent.querySelector('#customerPhoneEdit') ? modalContent.querySelector('#customerPhoneEdit').value : '';
+        const status = modalContent.querySelector('#customerStatusEdit') ? modalContent.querySelector('#customerStatusEdit').value : '';
+        const role = modalContent.querySelector('#customerRoleEdit') ? modalContent.querySelector('#customerRoleEdit').value : '';
+
+        if (!username.trim()) {
+            alert('用户名不能为空');
+            return;
+        }
+
+        if (!email.trim() || !email.includes('@')) {
+            alert('请输入有效的邮箱地址');
+            return;
+        }
+
+        if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+            alert('请输入有效的11位手机号码');
+            return;
+        }
+
+        // 显示加载状态
+        const saveBtn = event.target;
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>保存中...';
+        saveBtn.disabled = true;
+
+        // 构建URL参数
+        const params = new URLSearchParams();
+        params.append('action', 'updateUser');
+        params.append('userId', userId);
+        params.append('username', username);
+        params.append('email', email);
+        params.append('phone', phone || '');
+        params.append('status', status);
+        params.append('role', role);
+
+        // 发送请求
+        fetch('admin', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: params.toString()
+        })
+            .then(response => {
+                if (response.ok) {
+                    alert('用户信息更新成功！');
+                    // 关闭模态框并刷新页面
+                    bootstrap.Modal.getInstance(document.getElementById('customerDetailModal')).hide();
+                    // 延迟刷新以确保模态框完全关闭
+                    setTimeout(() => {
+                        location.reload();
+                    }, 300);
+                } else {
+                    alert('更新失败，请重试！');
+                }
+            })
+            .catch(error => {
+                console.error('更新失败:', error);
+                alert('更新失败，请重试！');
+            })
+            .finally(() => {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            });
     }
 </script>
