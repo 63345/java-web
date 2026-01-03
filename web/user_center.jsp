@@ -816,33 +816,25 @@
 
                         <!-- 评价表单 -->
                         <c:if test="${order.status == 'RECEIVED' || order.status == 'COMMENTED'}">
-                            <div class="evaluation-form">
-                                <form method="post" action="evaluation">
-                                    <input type="hidden" name="orderNo" value="${order.orderNo}">
-                                    <div class="row g-3">
-                                        <div class="col-md-4">
-                                            <input type="number" name="productId" class="form-control" placeholder="商品ID" required>
+                            <c:set var="hasUncommentedItems" value="false"/>
+                            <c:forEach var="item" items="${orderItemsMap[order.id]}">
+                                <!-- 这里可以添加逻辑检查哪些商品还未评价 -->
+                                <c:set var="hasUncommentedItems" value="true"/>
+                            </c:forEach>
+
+                            <c:if test="${hasUncommentedItems}">
+                                <div class="evaluation-form">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-star text-warning me-2"></i>
+                                            <span class="fw-bold">评价商品</span>
                                         </div>
-                                        <div class="col-md-3">
-                                            <select name="stars" class="form-select">
-                                                <option value="5">★★★★★ 5星</option>
-                                                <option value="4">★★★★☆ 4星</option>
-                                                <option value="3">★★★☆☆ 3星</option>
-                                                <option value="2">★★☆☆☆ 2星</option>
-                                                <option value="1">★☆☆☆☆ 1星</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-5">
-                                            <div class="input-group">
-                                                <textarea name="content" class="form-control" placeholder="评价内容" rows="1" required></textarea>
-                                                <button type="submit" class="btn btn-primary">
-                                                    <i class="fas fa-paper-plane"></i>
-                                                </button>
-                                            </div>
-                                        </div>
+                                        <a href="evaluation?orderNo=${order.orderNo}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-pen me-1"></i>去评价
+                                        </a>
                                     </div>
-                                </form>
-                            </div>
+                                </div>
+                            </c:if>
                         </c:if>
 
                         <div class="order-actions">
