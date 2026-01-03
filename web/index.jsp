@@ -41,10 +41,20 @@
             --transition: all 0.3s ease;
         }
 
+        /* 修改body为flex布局 */
         body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
             background-color: #f8f8f8;
             color: var(--text-dark);
             font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+        }
+
+        /* 主要内容区域设为flex:1，使其自动填充剩余空间 */
+        .container.main-content {
+            flex: 1;
         }
 
         .navbar-brand {
@@ -263,6 +273,25 @@
             margin-bottom: 10px;
         }
 
+        /* 修改footer样式，使其固定在底部 */
+        footer {
+            background-color: #343a40;
+            color: white;
+            padding: 20px 0;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        footer h5 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        footer p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+        }
+
         @media (max-width: 768px) {
             .nav-search {
                 margin: 10px 0;
@@ -295,7 +324,7 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
     <div class="container">
         <a class="navbar-brand" href="index.jsp">
-            <i class="fas fa-shopping-bag me-2"></i>淘宝商城
+            <i class="fas fa-shopping-bag me-2"></i>哇塞淘宝大卖场
         </a>
 
         <div class="nav-search flex-grow-1 mx-4">
@@ -359,7 +388,8 @@
     </div>
 </nav>
 
-<div class="container mt-4">
+<!-- 主要内容的容器添加main-content类 -->
+<div class="container main-content mt-4">
     <div class="row">
         <!-- 左侧分类导航 -->
         <div class="col-lg-3">
@@ -413,7 +443,7 @@
                                     <c:set var="imageUrl" value="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2U5ZWNlZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM5OTk5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5ObyBJbWFnZTwvdGV4dD48L3N2Zz4="/>
                                 </c:if>
                                 <img src="${imageUrl}" class="product-image" alt="${p.name}"
-                                     onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2U5ZWNlZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM5OTk5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5ObyBJbWFnZTwvdGV4dD48L3N2Zz4=';">
+                                     onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2U5ZWNlZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM5OTk5OTkiIHRleHQtYW5jaG9jPSJtaWRkbGUiIGR5PSIuM2VtIj5ObyBJbWFnZTwvdGV4dD48L3N2Zz4=';">
                                 <c:if test="${p.salesVolume gt 100}">
                                     <span class="position-absolute top-0 start-0 bg-danger text-white px-2 py-1 small">
                                         <i class="fas fa-fire me-1"></i>热销
@@ -438,15 +468,15 @@
     </div>
 </div>
 
-<footer class="bg-dark text-white mt-5 py-4">
+<footer class="bg-dark text-white py-4">
     <div class="container">
         <div class="row">
             <div class="col-md-6">
-                <h5><i class="fas fa-shopping-bag me-2"></i>淘宝商城</h5>
+                <h5><i class="fas fa-shopping-bag me-2"></i>哇塞淘宝大卖场</h5>
                 <p class="mb-0">为您提供优质的商品和便捷的购物体验</p>
             </div>
             <div class="col-md-6 text-end">
-                <p class="mb-0">© 2024 淘宝商城 版权所有</p>
+                <p class="mb-0">© 2025 哇塞淘宝大卖场 版权所有</p>
             </div>
         </div>
     </div>

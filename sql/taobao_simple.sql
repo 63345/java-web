@@ -284,7 +284,7 @@ CREATE TABLE `user`  (
 -- ----------------------------
 INSERT INTO `user` VALUES (1, 'admin', 'admin123', 'ADMIN', 'admin@example.com', '13800000001', 1, '2025-12-03 17:37:12');
 INSERT INTO `user` VALUES (2, 'shopowner', 'shop123', 'SHOP', 'shop@example.com', '13800000002', 1, '2025-12-03 17:37:12');
-INSERT INTO `user` VALUES (3, 'customer', 'cust123', 'SHOP', 'cust@example.com', '13800000003', 1, '2025-12-03 17:37:12');
+INSERT INTO `user` VALUES (3, 'customer', 'cust123', 'COSTOMER', 'cust@example.com', '13800000003', 1, '2025-12-03 17:37:12');
 
 -- ----------------------------
 -- Table structure for visit_log
