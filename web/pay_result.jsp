@@ -306,15 +306,11 @@
     </div>
 
     <div class="action-buttons">
-        <form method="post" action="order" class="d-inline">
-            <input type="hidden" name="action" value="receive"/>
-            <input type="hidden" name="orderNo" value="<%= order.getOrderNo() %>"/>
-            <button type="submit" class="btn-action">
-                <i class="fas fa-truck"></i>确认收货（模拟）
-            </button>
-        </form>
+        <a href="order?action=detail&orderNo=<%= order.getOrderNo() %>" class="btn-action">
+            <i class="fas fa-eye"></i>查看订单详情
+        </a>
         <a href="user-center" class="btn-secondary">
-            <i class="fas fa-user-circle"></i>查看订单详情
+            <i class="fas fa-user-circle"></i>返回个人中心
         </a>
     </div>
     <%

@@ -313,6 +313,40 @@
             margin-right: 5px;
         }
 
+        .quantity-selector {
+            background: #f9f9f9;
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .quantity-select-input {
+            -webkit-appearance: textfield;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .quantity-select-input::-webkit-inner-spin-button,
+        .quantity-select-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .quantity-decrease-btn,
+        .quantity-increase-btn {
+            border-color: var(--border-color);
+            color: var(--text-dark);
+            font-weight: 600;
+            width: 40px;
+        }
+
+        .quantity-decrease-btn:hover,
+        .quantity-increase-btn:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
         @media (max-width: 768px) {
             .product-info-container {
                 padding-left: 0;
@@ -348,6 +382,53 @@
                 });
             });
         })();
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const quantityInput = document.querySelector('.quantity-select-input');
+            const decreaseBtn = document.querySelector('.quantity-decrease-btn');
+            const increaseBtn = document.querySelector('.quantity-increase-btn');
+            const hiddenQuantityInput = document.getElementById('quantityInput');
+            
+            if (quantityInput && decreaseBtn && increaseBtn && hiddenQuantityInput) {
+                const maxStock = parseInt(quantityInput.getAttribute('max')) || 999;
+
+                // 减少数量
+                decreaseBtn.addEventListener('click', function() {
+                    let quantity = parseInt(quantityInput.value) || 1;
+                    if (quantity > 1) {
+                        quantity--;
+                        quantityInput.value = quantity;
+                        hiddenQuantityInput.value = quantity;
+                    }
+                });
+
+                // 增加数量
+                increaseBtn.addEventListener('click', function() {
+                    let quantity = parseInt(quantityInput.value) || 1;
+                    if (quantity < maxStock) {
+                        quantity++;
+                        quantityInput.value = quantity;
+                        hiddenQuantityInput.value = quantity;
+                    } else {
+                        alert('数量不能超过库存：' + maxStock + ' 件');
+                    }
+                });
+
+                // 输入框变化时更新
+                quantityInput.addEventListener('change', function() {
+                    let quantity = parseInt(this.value) || 1;
+                    if (quantity < 1) {
+                        quantity = 1;
+                    } else if (quantity > maxStock) {
+                        quantity = maxStock;
+                        alert('数量不能超过库存：' + maxStock + ' 件');
+                    }
+                    this.value = quantity;
+                    hiddenQuantityInput.value = quantity;
+                });
+            }
+        });
     </script>
 </head>
 <body>
@@ -449,9 +530,30 @@
                         </div>
                     </div>
 
-                    <form method="get" action="cart">
+                    <div class="quantity-selector mb-4">
+                        <label class="form-label mb-2">
+                            <i class="fas fa-sort-numeric-up me-1" style="color: var(--primary-color);"></i>购买数量
+                        </label>
+                        <div class="d-flex align-items-center" style="gap: 15px;">
+                            <div class="input-group" style="max-width: 150px;">
+                                <button type="button" class="btn btn-outline-secondary quantity-decrease-btn" 
+                                        style="border-radius: 20px 0 0 20px;">-</button>
+                                <input type="number" class="form-control text-center quantity-select-input" 
+                                       name="quantity" value="1" min="1" max="<%= product.getStock() %>"
+                                       style="border-radius: 0; -moz-appearance: textfield;">
+                                <button type="button" class="btn btn-outline-secondary quantity-increase-btn" 
+                                        style="border-radius: 0 20px 20px 0;">+</button>
+                            </div>
+                            <span class="text-muted small">
+                                库存：<%= product.getStock() %> 件
+                            </span>
+                        </div>
+                    </div>
+
+                    <form method="get" action="cart" id="addToCartForm">
                         <input type="hidden" name="action" value="add"/>
                         <input type="hidden" name="productId" value="<%= product.getId() %>"/>
+                        <input type="hidden" name="quantity" id="quantityInput" value="1"/>
                         <button type="submit" class="btn btn-add-to-cart">
                             <i class="fas fa-cart-plus"></i>加入购物车
                         </button>

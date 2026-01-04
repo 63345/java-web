@@ -911,11 +911,8 @@
                                     </button>
                                 </form>
                             </c:if>
-                            <a href="#" class="order-action-btn btn-outline-secondary">
+                            <a href="order?action=detail&orderNo=${order.orderNo}" class="order-action-btn btn-outline-secondary">
                                 <i class="fas fa-eye"></i>查看详情
-                            </a>
-                            <a href="#" class="order-action-btn btn-outline-secondary">
-                                <i class="fas fa-redo"></i>再次购买
                             </a>
                         </div>
                     </div>
