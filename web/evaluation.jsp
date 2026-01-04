@@ -14,7 +14,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>评价商品 - 淘宝商城</title>
+    <title>评价商品 - 哇塞淘宝大卖场</title>
     <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0/dist/css/bootstrap.min.css"
           onerror="this.onerror=null; this.href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -203,7 +203,7 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
     <div class="container">
         <a class="navbar-brand" href="index.jsp">
-            <i class="fas fa-shopping-bag me-2"></i>淘宝商城
+            <i class="fas fa-shopping-bag me-2"></i>哇塞淘宝大卖场
         </a>
         <div class="d-flex align-items-center">
             <span class="navbar-text me-3 fw-bold">

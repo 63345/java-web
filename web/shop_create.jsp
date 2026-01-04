@@ -309,7 +309,7 @@
 <body>
 <nav class="navbar navbar-expand-lg navbar-light">
     <div class="container-fluid">
-        <a class="navbar-brand" href="index.jsp">简易淘宝</a>
+        <a class="navbar-brand" href="index.jsp">哇塞淘宝大卖场</a>
         <div class="d-flex">
             <span class="navbar-text me-3">欢迎，<%= currentUser.getUsername() %></span>
             <a href="index.jsp" class="btn btn-outline-secondary me-2">返回首页</a>
