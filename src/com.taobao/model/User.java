@@ -98,7 +98,8 @@ public class User {
         this.totalSpent = totalSpent;
     }
 
+    // 验证当前密码是否正确
+    public boolean validateCurrentPassword(String inputPassword) {
+        return this.password != null && this.password.equals(inputPassword);
+    }
 }
-
-
-

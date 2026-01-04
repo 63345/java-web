@@ -45,10 +45,39 @@
             --transition: all 0.3s ease;
         }
 
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
         body {
             background-color: #f8f8f8;
             color: var(--text-dark);
             font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .content-wrapper {
+            flex: 1 0 auto;
+            padding-bottom: 20px;
+        }
+
+        footer {
+            flex-shrink: 0;
+            width: 100%;
+            background-color: #343a40;
+            color: white;
+            margin-top: auto;
+        }
+
+        .sticky-footer {
+            position: sticky;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
         }
 
         .navbar-brand {
@@ -191,6 +220,7 @@
             text-decoration: none;
             color: var(--text-dark);
             display: block;
+            cursor: pointer;
         }
 
         .action-item:hover {
@@ -224,6 +254,286 @@
             font-size: 0.9rem;
         }
 
+        /* 收货地址管理样式 */
+        .address-section {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-light);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .address-card {
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .address-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .address-card.active {
+            border-color: var(--primary-color);
+            background: rgba(255, 68, 0, 0.05);
+        }
+
+        .address-card .default-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .address-info {
+            padding-right: 100px;
+        }
+
+        .address-info .recipient {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .address-info .phone {
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .address-info .address {
+            color: var(--text-light);
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .address-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-address {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: var(--white);
+            border-color: var(--border-color);
+            color: var(--text-light);
+        }
+
+        .btn-edit:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(255, 68, 0, 0.05);
+        }
+
+        .btn-delete {
+            background: var(--white);
+            border-color: var(--border-color);
+            color: #dc3545;
+        }
+
+        .btn-delete:hover {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .btn-add-address {
+            width: 100%;
+            padding: 15px;
+            background: #f9f9f9;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            color: var(--text-light);
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .btn-add-address:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .btn-add-address i {
+            font-size: 1.2rem;
+        }
+
+        /* 账户管理样式 */
+        .account-section {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-light);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .account-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-label i {
+            color: var(--primary-color);
+            margin-right: 8px;
+        }
+
+        .form-control {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(255, 68, 0, 0.15);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 0;
+            font-size: 1.2rem;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .btn-save {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 68, 0, 0.2);
+        }
+
+        /* 模态框样式 */
+        .modal-header {
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .modal-title {
+            color: var(--text-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-title i {
+            color: var(--primary-color);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-lighter);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h5 {
+            margin-bottom: 15px;
+            color: var(--text-light);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+
+        .message.error {
+            background: #fde8e8;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .message i {
+            font-size: 1.2rem;
+        }
+
+        /* 订单管理样式（保留原样式） */
         .order-section {
             background: var(--white);
             border-radius: var(--radius);
@@ -435,100 +745,6 @@
             background: rgba(255, 68, 0, 0.05);
         }
 
-        .logistics-info {
-            background: #f0f7ff;
-            border-radius: var(--radius);
-            padding: 20px;
-            margin-top: 20px;
-            border-left: 4px solid #4facfe;
-        }
-
-        .logistics-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .logistics-title {
-            font-weight: 600;
-            color: var(--text-dark);
-            display: flex;
-            align-items: center;
-        }
-
-        .logistics-title i {
-            color: #4facfe;
-            margin-right: 10px;
-        }
-
-        .logistics-status {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            background: #e3f2fd;
-            color: #1976d2;
-        }
-
-        .logistics-details {
-            color: var(--text-light);
-            font-size: 0.9rem;
-        }
-
-        .evaluation-form {
-            background: #fff8f6;
-            border-radius: var(--radius);
-            padding: 25px;
-            margin-top: 20px;
-            border: 1px solid #ffebee;
-        }
-
-        .evaluation-form .form-control {
-            border-radius: 8px;
-            padding: 12px;
-            border-color: var(--border-color);
-        }
-
-        .evaluation-form .form-control:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.25rem rgba(255, 68, 0, 0.15);
-        }
-
-        .star-rating {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .star-rating i {
-            color: #ffc107;
-            font-size: 1.3rem;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .star-rating i:hover {
-            transform: scale(1.2);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: var(--text-lighter);
-        }
-
-        .empty-state i {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            opacity: 0.5;
-        }
-
-        .empty-state h5 {
-            margin-bottom: 15px;
-            color: var(--text-light);
-        }
-
         .btn-start-shopping {
             background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
             color: white;
@@ -550,6 +766,36 @@
 
         .btn-start-shopping i {
             margin-right: 10px;
+        }
+
+        /* 选项卡样式 */
+        .tab-content {
+            margin-top: 20px;
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .nav-tabs .nav-link {
+            color: var(--text-light);
+            border: none;
+            padding: 12px 25px;
+            font-weight: 500;
+            transition: var(--transition);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--primary-color);
+            background: rgba(255, 68, 0, 0.05);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: white;
+            background: var(--primary-color);
+            border: none;
+            box-shadow: 0 4px 12px rgba(255, 68, 0, 0.2);
         }
 
         @media (max-width: 768px) {
@@ -580,337 +826,527 @@
                 width: 100%;
                 justify-content: center;
             }
+
+            .address-info {
+                padding-right: 0;
+            }
+
+            .address-card .default-badge {
+                position: static;
+                margin-bottom: 10px;
+                display: inline-block;
+            }
+
+            .nav-tabs .nav-link {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
         }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
-    <div class="container">
-        <a class="navbar-brand" href="index.jsp">
-            <i class="fas fa-shopping-bag me-2"></i>哇塞淘宝大卖场
-        </a>
-        <div class="d-flex align-items-center">
-            <span class="navbar-text me-3 fw-bold">
-                <i class="fas fa-user-circle me-1"></i><%= currentUser.getUsername() %>
-            </span>
-            <a href="index.jsp" class="btn btn-outline-secondary me-2">
-                <i class="fas fa-home me-1"></i>返回首页
+<div class="content-wrapper">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="index.jsp">
+                <i class="fas fa-shopping-bag me-2"></i>哇塞淘宝大卖场
             </a>
-            <a href="cart" class="btn btn-primary me-2">
-                <i class="fas fa-shopping-cart me-1"></i>购物车
-            </a>
-            <form method="post" action="auth" class="d-inline">
-                <input type="hidden" name="action" value="logout">
-                <button type="submit" class="btn btn-outline-danger">
-                    <i class="fas fa-sign-out-alt"></i>
-                </button>
-            </form>
+            <div class="d-flex align-items-center">
+                <span class="navbar-text me-3 fw-bold">
+                    <i class="fas fa-user-circle me-1"></i><%= currentUser.getUsername() %>
+                </span>
+                <a href="index.jsp" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-home me-1"></i>返回首页
+                </a>
+                <a href="cart" class="btn btn-primary me-2">
+                    <i class="fas fa-shopping-cart me-1"></i>购物车
+                </a>
+                <form method="post" action="auth" class="d-inline">
+                    <input type="hidden" name="action" value="logout">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </form>
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
 
-<div class="container user-center-container">
-    <div class="row">
-        <!-- 左侧用户信息 -->
-        <div class="col-lg-4">
-            <div class="user-profile-sidebar">
-                <div class="user-avatar">
-                    <i class="fas fa-user"></i>
+    <div class="container user-center-container">
+        <!-- 消息提示 -->
+        <c:if test="${not empty successMessage}">
+            <div class="message success">
+                <i class="fas fa-check-circle"></i>
+                    ${successMessage}
+            </div>
+        </c:if>
+
+        <c:if test="${not empty errorMessage}">
+            <div class="message error">
+                <i class="fas fa-exclamation-circle"></i>
+                    ${errorMessage}
+            </div>
+        </c:if>
+
+        <div class="row">
+            <!-- 左侧用户信息 -->
+            <div class="col-lg-4">
+                <div class="user-profile-sidebar">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <h3 class="user-name"><%= currentUser.getUsername() %></h3>
+                        <div class="user-role">普通会员</div>
+                        <div class="user-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">
+                                    <c:set var="orderCount" value="${allOrders != null ? allOrders.size() : 0}"/>
+                                    ${orderCount}
+                                </div>
+                                <div class="stat-label">全部订单</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">
+                                    <c:set var="waitPayCount" value="0"/>
+                                    <c:forEach var="order" items="${allOrders}">
+                                        <c:if test="${order.status == 'WAIT_PAY'}">
+                                            <c:set var="waitPayCount" value="${waitPayCount + 1}"/>
+                                        </c:if>
+                                    </c:forEach>
+                                    ${waitPayCount}
+                                </div>
+                                <div class="stat-label">待付款</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">
+                                    <c:set var="waitReceiveCount" value="0"/>
+                                    <c:forEach var="order" items="${allOrders}">
+                                        <c:if test="${order.status == 'SHIPPED'}">
+                                            <c:set var="waitReceiveCount" value="${waitReceiveCount + 1}"/>
+                                        </c:if>
+                                    </c:forEach>
+                                    ${waitReceiveCount}
+                                </div>
+                                <div class="stat-label">待收货</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="user-info">
-                    <h3 class="user-name"><%= currentUser.getUsername() %></h3>
-                    <div class="user-role">普通会员</div>
-                    <div class="user-stats">
-                        <div class="stat-item">
-                            <div class="stat-value">
-                                <c:set var="orderCount" value="${allOrders != null ? allOrders.size() : 0}"/>
-                                ${orderCount}
+
+                <div class="user-quick-actions">
+                    <h5 class="section-title">
+                        <i class="fas fa-bolt"></i>快捷操作
+                    </h5>
+                    <div class="quick-actions">
+                        <a href="cart" class="action-item">
+                            <div class="action-icon">
+                                <i class="fas fa-shopping-cart"></i>
                             </div>
-                            <div class="stat-label">全部订单</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value">
-                                <c:set var="waitPayCount" value="0"/>
-                                <c:forEach var="order" items="${allOrders}">
-                                    <c:if test="${order.status == 'WAIT_PAY'}">
-                                        <c:set var="waitPayCount" value="${waitPayCount + 1}"/>
-                                    </c:if>
-                                </c:forEach>
-                                ${waitPayCount}
+                            <div class="action-label">购物车</div>
+                        </a>
+                        <a href="product" class="action-item">
+                            <div class="action-icon">
+                                <i class="fas fa-store"></i>
                             </div>
-                            <div class="stat-label">待付款</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value">
-                                <c:set var="waitReceiveCount" value="0"/>
-                                <c:forEach var="order" items="${allOrders}">
-                                    <c:if test="${order.status == 'SHIPPED'}">
-                                        <c:set var="waitReceiveCount" value="${waitReceiveCount + 1}"/>
-                                    </c:if>
-                                </c:forEach>
-                                ${waitReceiveCount}
-                            </div>
-                            <div class="stat-label">待收货</div>
-                        </div>
+                            <div class="action-label">继续购物</div>
+                        </a>
                     </div>
                 </div>
             </div>
 
-            <div class="user-quick-actions">
-                <h5 class="section-title">
-                    <i class="fas fa-bolt"></i>快捷操作
-                </h5>
-                <div class="quick-actions">
-                    <a href="cart" class="action-item">
-                        <div class="action-icon">
-                            <i class="fas fa-shopping-cart"></i>
-                        </div>
-                        <div class="action-label">购物车</div>
-                    </a>
-                    <a href="product" class="action-item">
-                        <div class="action-icon">
-                            <i class="fas fa-store"></i>
-                        </div>
-                        <div class="action-label">继续购物</div>
-                    </a>
-                    <a href="#" class="action-item">
-                        <div class="action-icon">
-                            <i class="fas fa-map-marker-alt"></i>
-                        </div>
-                        <div class="action-label">收货地址</div>
-                    </a>
-                    <a href="#" class="action-item">
-                        <div class="action-icon">
-                            <i class="fas fa-cog"></i>
-                        </div>
-                        <div class="action-label">账户设置</div>
-                    </a>
-                </div>
-            </div>
-        </div>
+            <!-- 右侧主要内容区域 -->
+            <div class="col-lg-8">
+                <!-- 选项卡导航 -->
+                <ul class="nav nav-tabs mb-4" id="userCenterTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="orders-tab" data-bs-toggle="tab"
+                                data-bs-target="#orders" type="button" role="tab" aria-controls="orders" aria-selected="true">
+                            <i class="fas fa-clipboard-list me-2"></i>我的订单
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="address-tab" data-bs-toggle="tab"
+                                data-bs-target="#address" type="button" role="tab" aria-controls="address" aria-selected="false">
+                            <i class="fas fa-map-marker-alt me-2"></i>收货地址
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="account-tab" data-bs-toggle="tab"
+                                data-bs-target="#account" type="button" role="tab" aria-controls="account" aria-selected="false">
+                            <i class="fas fa-user-cog me-2"></i>账户设置
+                        </button>
+                    </li>
+                </ul>
 
-        <!-- 右侧订单管理 -->
-        <div class="col-lg-8">
-            <div class="order-section">
-                <h5 class="section-title">
-                    <i class="fas fa-clipboard-list"></i>我的订单
-                </h5>
-
-                <div class="order-tabs">
-                    <a href="user-center" class="order-tab ${empty statusFilter ? 'active' : ''}">
-                        全部订单
-                        <c:set var="allCount" value="${allOrders != null ? allOrders.size() : 0}"/>
-                        <c:if test="${allCount > 0}">
-                            <span class="badge bg-primary">${allCount}</span>
-                        </c:if>
-                    </a>
-                    <a href="user-center?status=WAIT_PAY" class="order-tab ${statusFilter == 'WAIT_PAY' ? 'active' : ''}">
-                        待付款
-                        <c:set var="waitPayCount" value="0"/>
-                        <c:forEach var="order" items="${allOrders}">
-                            <c:if test="${order.status == 'WAIT_PAY'}">
-                                <c:set var="waitPayCount" value="${waitPayCount + 1}"/>
-                            </c:if>
-                        </c:forEach>
-                        <c:if test="${waitPayCount > 0}">
-                            <span class="badge bg-danger">${waitPayCount}</span>
-                        </c:if>
-                    </a>
-                    <a href="user-center?status=PAID" class="order-tab ${statusFilter == 'PAID' ? 'active' : ''}">
-                        待发货
-                        <c:set var="waitShipCount" value="0"/>
-                        <c:forEach var="order" items="${allOrders}">
-                            <c:if test="${order.status == 'PAID'}">
-                                <c:set var="waitShipCount" value="${waitShipCount + 1}"/>
-                            </c:if>
-                        </c:forEach>
-                        <c:if test="${waitShipCount > 0}">
-                            <span class="badge bg-warning">${waitShipCount}</span>
-                        </c:if>
-                    </a>
-                    <a href="user-center?status=SHIPPED" class="order-tab ${statusFilter == 'SHIPPED' ? 'active' : ''}">
-                        待收货
-                        <c:set var="waitReceiveCount" value="0"/>
-                        <c:forEach var="order" items="${allOrders}">
-                            <c:if test="${order.status == 'SHIPPED'}">
-                                <c:set var="waitReceiveCount" value="${waitReceiveCount + 1}"/>
-                            </c:if>
-                        </c:forEach>
-                        <c:if test="${waitReceiveCount > 0}">
-                            <span class="badge bg-info">${waitReceiveCount}</span>
-                        </c:if>
-                    </a>
-                    <a href="user-center?status=RECEIVED" class="order-tab ${statusFilter == 'RECEIVED' ? 'active' : ''}">
-                        待评价
-                        <c:set var="waitCommentCount" value="0"/>
-                        <c:forEach var="order" items="${allOrders}">
-                            <c:if test="${order.status == 'RECEIVED'}">
-                                <c:set var="waitCommentCount" value="${waitCommentCount + 1}"/>
-                            </c:if>
-                        </c:forEach>
-                        <c:if test="${waitCommentCount > 0}">
-                            <span class="badge bg-success">${waitCommentCount}</span>
-                        </c:if>
-                    </a>
-                    <a href="user-center?status=COMMENTED" class="order-tab ${statusFilter == 'COMMENTED' ? 'active' : ''}">
-                        已评价
-                        <c:set var="commentedCount" value="0"/>
-                        <c:forEach var="order" items="${allOrders}">
-                            <c:if test="${order.status == 'COMMENTED'}">
-                                <c:set var="commentedCount" value="${commentedCount + 1}"/>
-                            </c:if>
-                        </c:forEach>
-                        <c:if test="${commentedCount > 0}">
-                            <span class="badge bg-success">${commentedCount}</span>
-                        </c:if>
-                    </a>
-                </div>
-
-                <c:if test="${empty orders}">
-                    <c:if test="${empty statusFilter}">
-                        <div class="empty-state">
-                            <i class="fas fa-shopping-bag"></i>
-                            <h5>暂无订单</h5>
-                            <p class="mb-4">您还没有下过订单，快去挑选心仪的商品吧</p>
-                            <a href="index.jsp" class="btn-start-shopping">
-                                <i class="fas fa-shopping-bag me-2"></i>去购物
-                            </a>
-                        </div>
-                    </c:if>
-                    <c:if test="${not empty statusFilter}">
-                        <div class="empty-state">
-                            <i class="fas fa-inbox"></i>
-                            <h5>暂无${statusFilter == 'WAIT_PAY' ? '待付款' : statusFilter == 'PAID' ? '待发货' : statusFilter == 'SHIPPED' ? '待收货' : statusFilter == 'RECEIVED' ? '待评价' : statusFilter == 'COMMENTED' ? '已评价' : ''}订单</h5>
-                        </div>
-                    </c:if>
-                </c:if>
-
-                <c:forEach var="order" items="${orders}">
-                    <div class="order-card">
-                        <div class="order-header">
-                            <div class="order-number">
-                                订单号：${order.orderNo}
-                                <c:if test="${order.createTime != null}">
-                                    <small class="text-muted ms-3">
-                                        <fmt:formatDate value="${order.createTime}" pattern="yyyy-MM-dd HH:mm"/>
-                                    </small>
-                                </c:if>
-                            </div>
-                            <c:choose>
-                                <c:when test="${order.status == 'WAIT_PAY'}">
-                                    <span class="order-status status-wait-pay">待付款</span>
-                                </c:when>
-                                <c:when test="${order.status == 'PAID'}">
-                                    <span class="order-status status-paid">已付款</span>
-                                </c:when>
-                                <c:when test="${order.status == 'SHIPPED'}">
-                                    <span class="order-status status-shipped">已发货</span>
-                                </c:when>
-                                <c:when test="${order.status == 'RECEIVED'}">
-                                    <span class="order-status status-received">已收货</span>
-                                </c:when>
-                                <c:when test="${order.status == 'COMMENTED'}">
-                                    <span class="order-status status-commented">已评价</span>
-                                </c:when>
-                                <c:otherwise>
-                                    <span class="order-status">${order.status}</span>
-                                </c:otherwise>
-                            </c:choose>
-                        </div>
-
-                        <div class="order-details">
-                            <div class="detail-item">
-                                <span class="detail-label">订单金额</span>
-                                <span class="detail-value amount">${order.totalAmount}</span>
-                            </div>
-                            <div class="detail-item">
-                                <span class="detail-label">支付方式</span>
-                                <span class="detail-value">${order.payType}</span>
-                            </div>
-                            <div class="detail-item">
-                                <span class="detail-label">收货地址</span>
-                                <span class="detail-value">${order.address}</span>
-                            </div>
-                        </div>
-
-                        <!-- 物流信息 -->
-                        <c:if test="${not empty logisticsMap[order.id]}">
-                            <div class="logistics-info">
-                                <div class="logistics-header">
-                                    <div class="logistics-title">
-                                        <i class="fas fa-truck"></i>物流信息
-                                    </div>
-                                </div>
-                                <div class="logistics-details">
-                                        ${logisticsMap[order.id].company} - ${logisticsMap[order.id].trackingNo}
-                                    <c:if test="${logisticsMap[order.id].updateTime != null}">
-                                        <small class="text-muted ms-2">
-                                            <fmt:formatDate value="${logisticsMap[order.id].updateTime}" pattern="MM-dd HH:mm"/>
-                                        </small>
+                <div class="tab-content" id="userCenterTabContent">
+                    <!-- 订单管理选项卡 -->
+                    <div class="tab-pane fade show active" id="orders" role="tabpanel" aria-labelledby="orders-tab">
+                        <div class="order-section">
+                            <div class="order-tabs">
+                                <a href="user-center" class="order-tab ${empty statusFilter ? 'active' : ''}">
+                                    全部订单
+                                    <c:set var="allCount" value="${allOrders != null ? allOrders.size() : 0}"/>
+                                    <c:if test="${allCount > 0}">
+                                        <span class="badge bg-primary">${allCount}</span>
                                     </c:if>
-                                </div>
+                                </a>
+                                <a href="user-center?status=WAIT_PAY" class="order-tab ${statusFilter == 'WAIT_PAY' ? 'active' : ''}">
+                                    待付款
+                                    <c:set var="waitPayCount" value="0"/>
+                                    <c:forEach var="order" items="${allOrders}">
+                                        <c:if test="${order.status == 'WAIT_PAY'}">
+                                            <c:set var="waitPayCount" value="${waitPayCount + 1}"/>
+                                        </c:if>
+                                    </c:forEach>
+                                    <c:if test="${waitPayCount > 0}">
+                                        <span class="badge bg-danger">${waitPayCount}</span>
+                                    </c:if>
+                                </a>
+                                <a href="user-center?status=PAID" class="order-tab ${statusFilter == 'PAID' ? 'active' : ''}">
+                                    待发货
+                                    <c:set var="waitShipCount" value="0"/>
+                                    <c:forEach var="order" items="${allOrders}">
+                                        <c:if test="${order.status == 'PAID'}">
+                                            <c:set var="waitShipCount" value="${waitShipCount + 1}"/>
+                                        </c:if>
+                                    </c:forEach>
+                                    <c:if test="${waitShipCount > 0}">
+                                        <span class="badge bg-warning">${waitShipCount}</span>
+                                    </c:if>
+                                </a>
+                                <a href="user-center?status=SHIPPED" class="order-tab ${statusFilter == 'SHIPPED' ? 'active' : ''}">
+                                    待收货
+                                    <c:set var="waitReceiveCount" value="0"/>
+                                    <c:forEach var="order" items="${allOrders}">
+                                        <c:if test="${order.status == 'SHIPPED'}">
+                                            <c:set var="waitReceiveCount" value="${waitReceiveCount + 1}"/>
+                                        </c:if>
+                                    </c:forEach>
+                                    <c:if test="${waitReceiveCount > 0}">
+                                        <span class="badge bg-info">${waitReceiveCount}</span>
+                                    </c:if>
+                                </a>
+                                <a href="user-center?status=RECEIVED" class="order-tab ${statusFilter == 'RECEIVED' ? 'active' : ''}">
+                                    待评价
+                                    <c:set var="waitCommentCount" value="0"/>
+                                    <c:forEach var="order" items="${allOrders}">
+                                        <c:if test="${order.status == 'RECEIVED'}">
+                                            <c:set var="waitCommentCount" value="${waitCommentCount + 1}"/>
+                                        </c:if>
+                                    </c:forEach>
+                                    <c:if test="${waitCommentCount > 0}">
+                                        <span class="badge bg-success">${waitCommentCount}</span>
+                                    </c:if>
+                                </a>
+                                <a href="user-center?status=COMMENTED" class="order-tab ${statusFilter == 'COMMENTED' ? 'active' : ''}">
+                                    已评价
+                                    <c:set var="commentedCount" value="0"/>
+                                    <c:forEach var="order" items="${allOrders}">
+                                        <c:if test="${order.status == 'COMMENTED'}">
+                                            <c:set var="commentedCount" value="${commentedCount + 1}"/>
+                                        </c:if>
+                                    </c:forEach>
+                                    <c:if test="${commentedCount > 0}">
+                                        <span class="badge bg-success">${commentedCount}</span>
+                                    </c:if>
+                                </a>
                             </div>
-                        </c:if>
 
-                        <!-- 评价表单 -->
-                        <c:if test="${order.status == 'RECEIVED' || order.status == 'COMMENTED'}">
-                            <c:set var="orderEvalMap" value="${evaluationMap[order.orderNo]}"/>
-                            <c:forEach var="item" items="${orderItemsMap[order.id]}">
-                                <c:set var="itemEvaluation" value="${orderEvalMap != null ? orderEvalMap[item.productId] : null}"/>
-                                <div class="evaluation-form">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div>
-                                            <i class="fas fa-star text-warning me-2"></i>
-                                            <span class="fw-bold">${item.productName}</span>
+                            <c:if test="${empty orders}">
+                                <c:if test="${empty statusFilter}">
+                                    <div class="empty-state">
+                                        <i class="fas fa-shopping-bag"></i>
+                                        <h5>暂无订单</h5>
+                                        <p class="mb-4">您还没有下过订单，快去挑选心仪的商品吧</p>
+                                        <a href="index.jsp" class="btn-start-shopping">
+                                            <i class="fas fa-shopping-bag me-2"></i>去购物
+                                        </a>
+                                    </div>
+                                </c:if>
+                                <c:if test="${not empty statusFilter}">
+                                    <div class="empty-state">
+                                        <i class="fas fa-inbox"></i>
+                                        <h5>暂无${statusFilter == 'WAIT_PAY' ? '待付款' : statusFilter == 'PAID' ? '待发货' : statusFilter == 'SHIPPED' ? '待收货' : statusFilter == 'RECEIVED' ? '待评价' : statusFilter == 'COMMENTED' ? '已评价' : ''}订单</h5>
+                                    </div>
+                                </c:if>
+                            </c:if>
+
+                            <c:forEach var="order" items="${orders}">
+                                <div class="order-card">
+                                    <div class="order-header">
+                                        <div class="order-number">
+                                            订单号：${order.orderNo}
+                                            <c:if test="${order.createTime != null}">
+                                                <small class="text-muted ms-3">
+                                                    <fmt:formatDate value="${order.createTime}" pattern="yyyy-MM-dd HH:mm"/>
+                                                </small>
+                                            </c:if>
                                         </div>
                                         <c:choose>
-                                            <c:when test="${not empty itemEvaluation}">
-                                                <a href="evaluation?action=view&orderNo=${order.orderNo}&productId=${item.productId}" class="btn btn-sm btn-outline-primary">
-                                                    <i class="fas fa-eye me-1"></i>查看评价
-                                                </a>
+                                            <c:when test="${order.status == 'WAIT_PAY'}">
+                                                <span class="order-status status-wait-pay">待付款</span>
+                                            </c:when>
+                                            <c:when test="${order.status == 'PAID'}">
+                                                <span class="order-status status-paid">已付款</span>
+                                            </c:when>
+                                            <c:when test="${order.status == 'SHIPPED'}">
+                                                <span class="order-status status-shipped">已发货</span>
+                                            </c:when>
+                                            <c:when test="${order.status == 'RECEIVED'}">
+                                                <span class="order-status status-received">已收货</span>
+                                            </c:when>
+                                            <c:when test="${order.status == 'COMMENTED'}">
+                                                <span class="order-status status-commented">已评价</span>
                                             </c:when>
                                             <c:otherwise>
-                                                <a href="evaluation?orderNo=${order.orderNo}" class="btn btn-sm btn-outline-primary">
-                                                    <i class="fas fa-pen me-1"></i>去评价
-                                                </a>
+                                                <span class="order-status">${order.status}</span>
                                             </c:otherwise>
                                         </c:choose>
                                     </div>
+
+                                    <div class="order-details">
+                                        <div class="detail-item">
+                                            <span class="detail-label">订单金额</span>
+                                            <span class="detail-value amount">${order.totalAmount}</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">支付方式</span>
+                                            <span class="detail-value">${order.payType}</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">收货地址</span>
+                                            <span class="detail-value">${order.address}</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- 订单操作按钮 -->
+                                    <div class="order-actions">
+                                        <c:if test="${order.status == 'WAIT_PAY'}">
+                                            <form method="post" action="order" class="d-inline">
+                                                <input type="hidden" name="action" value="pay">
+                                                <input type="hidden" name="orderNo" value="${order.orderNo}">
+                                                <button type="submit" class="order-action-btn btn-pay">
+                                                    <i class="fas fa-credit-card"></i>立即支付
+                                                </button>
+                                            </form>
+                                        </c:if>
+                                        <c:if test="${order.status == 'SHIPPED'}">
+                                            <form method="post" action="order" class="d-inline">
+                                                <input type="hidden" name="action" value="receive">
+                                                <input type="hidden" name="orderNo" value="${order.orderNo}">
+                                                <button type="submit" class="order-action-btn btn-receive">
+                                                    <i class="fas fa-check-circle"></i>确认收货
+                                                </button>
+                                            </form>
+                                        </c:if>
+                                        <a href="order?action=detail&orderNo=${order.orderNo}" class="order-action-btn btn-outline-secondary">
+                                            <i class="fas fa-eye"></i>查看详情
+                                        </a>
+                                    </div>
                                 </div>
                             </c:forEach>
-                        </c:if>
-
-                        <div class="order-actions">
-                            <c:if test="${order.status == 'WAIT_PAY'}">
-                                <form method="post" action="order" class="d-inline">
-                                    <input type="hidden" name="action" value="pay">
-                                    <input type="hidden" name="orderNo" value="${order.orderNo}">
-                                    <button type="submit" class="order-action-btn btn-pay">
-                                        <i class="fas fa-credit-card"></i>立即支付
-                                    </button>
-                                </form>
-                            </c:if>
-                            <c:if test="${order.status == 'SHIPPED'}">
-                                <form method="post" action="order" class="d-inline">
-                                    <input type="hidden" name="action" value="receive">
-                                    <input type="hidden" name="orderNo" value="${order.orderNo}">
-                                    <button type="submit" class="order-action-btn btn-receive">
-                                        <i class="fas fa-check-circle"></i>确认收货
-                                    </button>
-                                </form>
-                            </c:if>
-                            <a href="order?action=detail&orderNo=${order.orderNo}" class="order-action-btn btn-outline-secondary">
-                                <i class="fas fa-eye"></i>查看详情
-                            </a>
                         </div>
                     </div>
-                </c:forEach>
+
+                    <!-- 收货地址管理选项卡 -->
+                    <div class="tab-pane fade" id="address" role="tabpanel" aria-labelledby="address-tab">
+                        <div class="address-section">
+                            <h5 class="section-title mb-4">
+                                <i class="fas fa-map-marker-alt"></i>收货地址管理
+                            </h5>
+
+                            <!-- 地址列表 -->
+                            <c:if test="${empty addresses}">
+                                <div class="empty-state">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <h5>暂无收货地址</h5>
+                                    <p class="mb-4">请添加您的收货地址，方便购物时配送</p>
+                                </div>
+                            </c:if>
+
+                            <c:forEach var="address" items="${addresses}">
+                                <div class="address-card ${address.isDefault ? 'active' : ''}">
+                                    <c:if test="${address.isDefault}">
+                                        <span class="default-badge">默认地址</span>
+                                    </c:if>
+                                    <div class="address-info">
+                                        <div class="recipient">
+                                                ${address.recipient}
+                                            <span class="text-muted ms-2">${address.phone}</span>
+                                        </div>
+                                        <div class="address">
+                                                ${address.province} ${address.city} ${address.district} ${address.detailAddress}
+                                        </div>
+                                        <div class="address-actions">
+                                            <button class="btn-address btn-edit" onclick="editAddress(${address.id})">
+                                                <i class="fas fa-edit me-1"></i>编辑
+                                            </button>
+                                            <button class="btn-address btn-delete" onclick="deleteAddress(${address.id})">
+                                                <i class="fas fa-trash me-1"></i>删除
+                                            </button>
+                                            <c:if test="${!address.isDefault}">
+                                                <button class="btn-address" onclick="setDefaultAddress(${address.id})">
+                                                    <i class="fas fa-star me-1"></i>设为默认
+                                                </button>
+                                            </c:if>
+                                        </div>
+                                    </div>
+                                </div>
+                            </c:forEach>
+
+                            <!-- 添加新地址按钮 -->
+                            <button class="btn-add-address" data-bs-toggle="modal" data-bs-target="#addressModal">
+                                <i class="fas fa-plus-circle"></i>添加新地址
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 账户管理选项卡 -->
+                    <div class="tab-pane fade" id="account" role="tabpanel" aria-labelledby="account-tab">
+                        <div class="account-section">
+                            <h5 class="section-title mb-4">
+                                <i class="fas fa-user-cog"></i>账户设置
+                            </h5>
+
+                            <form method="post" action="user" id="changePasswordForm" class="account-form">
+                                <input type="hidden" name="action" value="changePassword">
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-lock"></i>当前密码
+                                    </label>
+                                    <div style="position: relative;">
+                                        <input type="password"
+                                               name="currentPassword"
+                                               id="currentPassword"
+                                               class="form-control"
+                                               placeholder="请输入当前密码"
+                                               required>
+                                        <button type="button" class="password-toggle" onclick="togglePassword('currentPassword')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-lock"></i>新密码
+                                    </label>
+                                    <div style="position: relative;">
+                                        <input type="password"
+                                               name="newPassword"
+                                               id="newPassword"
+                                               class="form-control"
+                                               placeholder="请输入新密码"
+                                               required>
+                                        <button type="button" class="password-toggle" onclick="togglePassword('newPassword')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <small class="form-text text-muted">密码长度至少6位，建议包含字母、数字和特殊字符</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-lock"></i>确认新密码
+                                    </label>
+                                    <div style="position: relative;">
+                                        <input type="password"
+                                               name="confirmPassword"
+                                               id="confirmPassword"
+                                               class="form-control"
+                                               placeholder="请再次输入新密码"
+                                               required>
+                                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <small class="form-text text-muted" id="passwordMatchText"></small>
+                                </div>
+
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-save">
+                                        <i class="fas fa-save me-1"></i>修改密码
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<footer class="bg-dark text-white py-4 mt-5">
+<!-- 地址编辑模态框 -->
+<div class="modal fade" id="addressModal" tabindex="-1" aria-labelledby="addressModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addressModalLabel">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span id="modalTitle">添加收货地址</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="address" id="addressForm">
+                <input type="hidden" name="action" value="save">
+                <input type="hidden" name="addressId" id="addressId" value="">
+
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">收货人</label>
+                            <input type="text" name="recipient" id="recipient" class="form-control" placeholder="请输入收货人姓名" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">手机号码</label>
+                            <input type="tel" name="phone" id="phone" class="form-control" placeholder="请输入手机号码" required pattern="[0-9]{11}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">省份</label>
+                            <input type="text" name="province" id="province" class="form-control" placeholder="省/直辖市" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">城市</label>
+                            <input type="text" name="city" id="city" class="form-control" placeholder="城市" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">区/县</label>
+                            <input type="text" name="district" id="district" class="form-control" placeholder="区/县" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">详细地址</label>
+                        <textarea name="detailAddress" id="detailAddress" class="form-control"
+                                  placeholder="街道、小区、门牌号等详细信息" rows="3" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">邮政编码</label>
+                        <input type="text" name="postalCode" id="postalCode" class="form-control" placeholder="邮政编码（可选）">
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="isDefault" id="isDefault" class="form-check-input">
+                        <label class="form-check-label" for="isDefault">设为默认收货地址</label>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存地址</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white py-4">
     <div class="container">
         <div class="row">
             <div class="col-md-6">
@@ -924,34 +1360,205 @@
     </div>
 </footer>
 
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
-    // 选项卡切换功能（已通过链接实现，这里保留以防需要）
+    // 切换选项卡函数
+    function switchToTab(tabName) {
+        const tabButton = document.getElementById(`${tabName}-tab`);
+        console.log('切换选项卡:', tabName, '按钮:', tabButton);
 
-    // 星星评分功能
-    document.querySelectorAll('.star-rating i').forEach(star => {
-        star.addEventListener('click', function() {
-            const rating = this.getAttribute('data-rating');
-            const stars = this.parentElement.querySelectorAll('i');
-
-            stars.forEach((s, index) => {
-                if (index < rating) {
-                    s.classList.remove('far');
-                    s.classList.add('fas');
-                } else {
-                    s.classList.remove('fas');
-                    s.classList.add('far');
-                }
+        if (tabButton) {
+            // 移除所有选项卡的active类
+            document.querySelectorAll('.nav-tabs .nav-link').forEach(tab => {
+                tab.classList.remove('active');
+                tab.setAttribute('aria-selected', 'false');
             });
 
-            // 更新隐藏的表单字段
-            const form = this.closest('form');
-            if (form) {
-                const starsInput = form.querySelector('input[name="stars"]');
-                if (starsInput) {
-                    starsInput.value = rating;
-                }
+            // 隐藏所有选项卡内容
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('show', 'active');
+            });
+
+            // 激活选中的选项卡
+            tabButton.classList.add('active');
+            tabButton.setAttribute('aria-selected', 'true');
+
+            // 显示对应的选项卡内容
+            const tabContent = document.getElementById(tabName);
+            if (tabContent) {
+                tabContent.classList.add('show', 'active');
+            }
+
+            // 触发Bootstrap的tab事件
+            const tabInstance = new bootstrap.Tab(tabButton);
+            tabInstance.show();
+
+            return true;
+        }
+        return false;
+    }
+
+    // 密码显示/隐藏切换
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const button = input.nextElementSibling;
+        const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+        input.setAttribute('type', type);
+        button.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+    }
+
+    // 密码匹配验证
+    const newPasswordInput = document.getElementById('newPassword');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const passwordMatchText = document.getElementById('passwordMatchText');
+
+    if (confirmPasswordInput) {
+        confirmPasswordInput.addEventListener('input', function() {
+            const newPassword = newPasswordInput.value;
+            const confirmPassword = this.value;
+
+            if (confirmPassword === '') {
+                passwordMatchText.textContent = '';
+                return;
+            }
+
+            if (newPassword === confirmPassword) {
+                passwordMatchText.textContent = '密码匹配 ✓';
+                passwordMatchText.style.color = '#4CAF50';
+            } else {
+                passwordMatchText.textContent = '密码不匹配 ✗';
+                passwordMatchText.style.color = '#f44336';
             }
         });
+    }
+
+    // 表单提交验证
+    const changePasswordForm = document.getElementById('changePasswordForm');
+    if (changePasswordForm) {
+        changePasswordForm.addEventListener('submit', function(e) {
+            const newPassword = newPasswordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (newPassword !== confirmPassword) {
+                e.preventDefault();
+                alert('两次输入的密码不一致，请重新输入');
+                confirmPasswordInput.focus();
+                return false;
+            }
+
+            if (newPassword.length < 6) {
+                e.preventDefault();
+                alert('密码长度不能少于6位');
+                newPasswordInput.focus();
+                return false;
+            }
+
+            // 显示提交确认
+            if (!confirm('确定要修改密码吗？')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    }
+
+    // 地址管理相关函数
+    function editAddress(addressId) {
+        const modalTitle = document.getElementById('modalTitle');
+        const addressIdInput = document.getElementById('addressId');
+
+        modalTitle.textContent = '编辑收货地址';
+        addressIdInput.value = addressId;
+
+        // 模拟加载地址数据
+        document.getElementById('recipient').value = '张三';
+        document.getElementById('phone').value = '13800138000';
+        document.getElementById('province').value = '广东省';
+        document.getElementById('city').value = '广州市';
+        document.getElementById('district').value = '天河区';
+        document.getElementById('detailAddress').value = '天河路123号';
+        document.getElementById('postalCode').value = '510000';
+        document.getElementById('isDefault').checked = false;
+
+        const modal = new bootstrap.Modal(document.getElementById('addressModal'));
+        modal.show();
+    }
+
+    function deleteAddress(addressId) {
+        if (confirm('确定要删除这个收货地址吗？')) {
+            alert('地址删除功能需要后端支持');
+        }
+    }
+
+    function setDefaultAddress(addressId) {
+        if (confirm('确定要设为默认收货地址吗？')) {
+            alert('设置默认地址功能需要后端支持');
+        }
+    }
+
+    // 初始化地址表单（添加新地址）
+    document.getElementById('addressModal').addEventListener('show.bs.modal', function(event) {
+        if (!event.relatedTarget || !event.relatedTarget.classList.contains('btn-add-address')) {
+            return;
+        }
+
+        const modalTitle = document.getElementById('modalTitle');
+        const addressIdInput = document.getElementById('addressId');
+
+        modalTitle.textContent = '添加收货地址';
+        addressIdInput.value = '';
+        document.getElementById('addressForm').reset();
+        document.getElementById('isDefault').checked = false;
+    });
+
+    // 地址表单提交验证
+    document.getElementById('addressForm').addEventListener('submit', function(e) {
+        const phone = document.getElementById('phone').value;
+        const phoneRegex = /^[0-9]{11}$/;
+
+        if (!phoneRegex.test(phone)) {
+            e.preventDefault();
+            alert('请输入正确的11位手机号码');
+            return false;
+        }
+    });
+
+    // 页面加载完成后绑定快捷操作点击事件
+    document.addEventListener('DOMContentLoaded', function() {
+        // 页面加载后根据URL参数激活对应选项卡
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+
+        if (tab && ['address', 'account'].includes(tab)) {
+            // 延迟执行，确保Bootstrap已完全加载
+            setTimeout(() => {
+                switchToTab(tab);
+            }, 100);
+        }
+
+        // 清除消息提示
+        setTimeout(() => {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach(message => {
+                message.style.display = 'none';
+            });
+        }, 5000);
+
+        // 调整footer位置
+        function adjustFooter() {
+            const windowHeight = window.innerHeight;
+            const bodyHeight = document.body.offsetHeight;
+
+            if (bodyHeight < windowHeight) {
+                document.querySelector('footer').classList.add('sticky-footer');
+            } else {
+                document.querySelector('footer').classList.remove('sticky-footer');
+            }
+        }
+
+        adjustFooter();
+        window.addEventListener('resize', adjustFooter);
     });
 </script>
 </body>

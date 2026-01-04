@@ -3,6 +3,7 @@
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/Logistics.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/AdminServlet.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/service/EvaluationService.java
+/Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/service/AddressService.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/service/OrderService.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/User.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/EvaluationServlet.java
@@ -13,11 +14,13 @@
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/Category.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/dao/EvaluationDao.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/common/DBUtil.java
+/Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/AddressServlet.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/CartItem.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/OrderItem.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/CharacterEncodingFilter.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/service/ShopService.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/OrderServlet.java
+/Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/Address.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/dao/OrderDao.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/dao/ShopStatisticsDao.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/service/AdminService.java
@@ -32,8 +35,10 @@
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/Product.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/UserCenterServlet.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/service/UserService.java
+/Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/dao/AddressDao.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/Evaluation.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/service/CategoryService.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/ShopServlet.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/model/Shop.java
+/Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/UserServlet.java
 /Users/mac/Desktop/javaweb_dzy/java-web/src/com.taobao/web/ProductServlet.java

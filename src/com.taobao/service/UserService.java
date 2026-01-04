@@ -72,4 +72,36 @@ public class UserService {
         }
         return null;
     }
+
+    // 修改用户密码
+    public boolean changePassword(Long userId, String currentPassword, String newPassword) {
+        try {
+            // 获取用户信息
+            User user = userDao.findById(userId);
+            if (user == null) {
+                return false;
+            }
+
+            // 验证当前密码
+            if (!user.validateCurrentPassword(currentPassword)) {
+                return false;
+            }
+
+            // 更新密码
+            return userDao.updatePassword(userId, newPassword);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // 根据ID获取用户
+//    public User getUserById(Long userId) {
+//        try {
+//            return userDao.findById(userId);
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            return null;
+//        }
+//    }
 }

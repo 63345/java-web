@@ -29,20 +29,20 @@ public class UserDao {
     }
 
     // 添加 findById 方法
-    public User findById(Long id) {
-        String sql = "SELECT * FROM user WHERE id = ?";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, id);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return mapRow(rs);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
+//    public User findById(Long id) {
+//        String sql = "SELECT * FROM user WHERE id = ?";
+//        try (Connection conn = DBUtil.getConnection();
+//             PreparedStatement ps = conn.prepareStatement(sql)) {
+//            ps.setLong(1, id);
+//            ResultSet rs = ps.executeQuery();
+//            if (rs.next()) {
+//                return mapRow(rs);
+//            }
+//        } catch (SQLException e) {
+//            e.printStackTrace();
+//        }
+//        return null;
+//    }
 
     // 添加 update 方法 - 完善所有字段更新
     public int update(User user) {
@@ -178,5 +178,57 @@ public class UserDao {
             e.printStackTrace();
         }
         return null;
+    }
+
+    // 更新用户密码
+    public boolean updatePassword(Long userId, String newPassword) {
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "UPDATE user SET password = ? WHERE id = ?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setString(1, newPassword);
+            pstmt.setLong(2, userId);
+
+            int rows = pstmt.executeUpdate();
+            return rows > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // 根据ID查找用户
+    public User findById(Long id) {
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        User user = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "SELECT id, username, password, role, email, phone, status, create_time FROM user WHERE id = ?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setLong(1, id);
+            rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                user = new User();
+                user.setId(rs.getLong("id"));
+                user.setUsername(rs.getString("username"));
+                user.setPassword(rs.getString("password"));
+                user.setRole(rs.getString("role"));
+                user.setEmail(rs.getString("email"));
+                user.setPhone(rs.getString("phone"));
+                user.setStatus(rs.getInt("status"));
+                user.setCreateTime(rs.getTimestamp("create_time"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return user;
     }
 }
