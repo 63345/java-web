@@ -1,5 +1,6 @@
 package com.taobao.service;
 
+import com.taobao.common.DBUtil;
 import com.taobao.dao.LogisticsDao;
 import com.taobao.dao.OrderDao;
 import com.taobao.dao.OrderItemDao;
@@ -11,12 +12,11 @@ import com.taobao.model.OrderItem;
 import com.taobao.model.Product;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class OrderService {
 
@@ -230,9 +230,64 @@ public class OrderService {
         return orderDao.listByShop(shopId);
     }
 
-    // 新增：获取订单的商品项信息
+
+    // 新增：批量获取订单的商品项信息
+    public Map<Long, List<Object[]>> getBatchOrderItemsInfo(List<Order> orders) {
+        Map<Long, List<Object[]>> orderItemsMap = new HashMap<>();
+        if (orders == null || orders.isEmpty()) {
+            return orderItemsMap;
+        }
+
+        // 构建IN查询
+        StringBuilder orderIds = new StringBuilder();
+        for (int i = 0; i < orders.size(); i++) {
+            if (i > 0) orderIds.append(",");
+            orderIds.append(orders.get(i).getId());
+        }
+
+        String sql = "SELECT oi.order_id, oi.product_name, oi.product_price, oi.quantity, oi.subtotal, p.main_image " +
+                "FROM order_item oi " +
+                "LEFT JOIN product p ON oi.product_id = p.id " +
+                "WHERE oi.order_id IN (" + orderIds + ") " +
+                "ORDER BY oi.order_id";
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Long orderId = rs.getLong("order_id");
+
+                Object[] item = new Object[5];
+                item[0] = rs.getString("product_name");      // 商品名称
+                item[1] = rs.getBigDecimal("product_price"); // 单价
+                item[2] = rs.getInt("quantity");            // 数量
+                item[3] = rs.getBigDecimal("subtotal");     // 小计
+                item[4] = rs.getString("main_image");       // 商品图片
+
+                // 添加到对应订单的商品列表中
+                if (!orderItemsMap.containsKey(orderId)) {
+                    orderItemsMap.put(orderId, new ArrayList<>());
+                }
+                orderItemsMap.get(orderId).add(item);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return orderItemsMap;
+    }
+
+    // 修改原来的getOrderItemsInfo方法，使用批量查询
     public List<Object[]> getOrderItemsInfo(Long orderId) {
-        return orderDao.getOrderItemsInfo(orderId);
+        Order order = new Order();
+        order.setId(orderId);
+        List<Order> orderList = new ArrayList<>();
+        orderList.add(order);
+
+        Map<Long, List<Object[]>> map = getBatchOrderItemsInfo(orderList);
+        return map.getOrDefault(orderId, new ArrayList<>());
     }
 }
 

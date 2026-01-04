@@ -71,11 +71,11 @@ public class ShopAdminServlet extends HttpServlet {
         String orderKeyword = req.getParameter("orderKeyword");
         String orderStatus = req.getParameter("orderStatus");
 
-        // 订单管理逻辑
-        List<Order> orders = null;
+// 如果访问订单管理页面或有查询参数，加载订单数据
         if ("orders".equals(tab) || (tab == null && orderKeyword != null)) {
             try {
                 OrderService orderService = new OrderService();
+                List<Order> orders;
 
                 // 如果有查询参数，使用查询方法
                 if ((orderKeyword != null && !orderKeyword.trim().isEmpty()) ||
@@ -95,7 +95,9 @@ public class ShopAdminServlet extends HttpServlet {
                     orders = orderService.listShopOrders(shop.getId());
                 }
 
-                // 为每个订单获取商品项信息
+                req.setAttribute("orders", orders);
+
+                // 为每个订单获取商品项信息 - 无论是否有查询都加载
                 if (orders != null && !orders.isEmpty()) {
                     for (Order order : orders) {
                         List<Object[]> orderItems = orderService.getOrderItemsInfo(order.getId());
@@ -106,17 +108,28 @@ public class ShopAdminServlet extends HttpServlet {
             } catch (Exception e) {
                 e.printStackTrace();
                 req.setAttribute("error", "加载订单失败");
-                orders = new ArrayList<Order>();
+                req.setAttribute("orders", new ArrayList<Order>());
+            }
+        } else {
+            // 即使不是orders标签页，也加载订单数据用于统计显示
+            // 但只在有订单时加载商品项信息
+            // 修改订单数据加载部分
+            OrderService orderService = new OrderService();
+            List<Order> orders = orderService.listShopOrders(shop.getId());
+            req.setAttribute("orders", orders);
+
+// 批量获取所有订单的商品项信息
+            if (orders != null && !orders.isEmpty()) {
+                Map<Long, List<Object[]>> orderItemsMap = orderService.getBatchOrderItemsInfo(orders);
+
+                // 将商品项信息设置到request中
+                for (Map.Entry<Long, List<Object[]>> entry : orderItemsMap.entrySet()) {
+                    req.setAttribute("orderItems_" + entry.getKey(), entry.getValue());
+                }
             }
         }
 
-        // 如果订单数据还没加载，加载默认订单数据
-        if (orders == null) {
-            OrderService orderService = new OrderService();
-            orders = orderService.listShopOrders(shop.getId());
-        }
-
-        // 分页参数 - 产品管理
+// 分页参数
         int page = 1;
         int pageSize = 10;
         String pageStr = req.getParameter("page");
@@ -129,24 +142,24 @@ public class ShopAdminServlet extends HttpServlet {
             }
         }
 
-        // 获取产品数据
         List<Product> products = productService.listByShopWithPage(shop.getId(), page, pageSize);
         int totalProducts = productService.countByShop(shop.getId());
         int totalPages = (int) Math.ceil((double) totalProducts / pageSize);
 
-        // 获取统计信息
         Map<String, Object> statistics = shopService.getStatistics(shop.getId());
-
-        // 设置所有属性
+        req.setAttribute("shop", shop);
         req.setAttribute("products", products);
-        req.setAttribute("orders", orders);
         req.setAttribute("statistics", statistics);
         req.setAttribute("currentPage", page);
         req.setAttribute("totalPages", totalPages);
         req.setAttribute("totalProducts", totalProducts);
 
+        // 确保JSP中能访问到订单数据
+        // orders已经在上面设置过了
+
+        req.getRequestDispatcher("/shop_admin.jsp").forward(req, resp);
+
         // 转发到JSP
-//        req.getRequestDispatcher("/shop_admin.jsp").forward(req, resp);
         // 在转发到JSP之前，检查是否有滚动参数
         if (req.getParameter("scrollTo") != null) {
             req.setAttribute("scrollTo", req.getParameter("scrollTo"));

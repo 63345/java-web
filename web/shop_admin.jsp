@@ -924,6 +924,7 @@
                             </div>
 
                             <!-- 订单商品列表 -->
+                            <!-- 订单商品列表 - 修改这部分，确保始终显示 -->
                             <c:set var="orderItemsKey" value="orderItems_${order.id}"/>
                             <c:if test="${not empty requestScope[orderItemsKey]}">
                                 <div class="mt-3">
