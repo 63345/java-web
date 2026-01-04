@@ -30,25 +30,73 @@ public class EvaluationServlet extends HttpServlet {
             return;
         }
 
+        String action = req.getParameter("action");
+        if ("view".equals(action)) {
+            // 查看评价
+            viewEvaluation(req, resp, currentUser);
+        } else {
+            // 评价商品
+            String orderNo = req.getParameter("orderNo");
+            if (orderNo == null || orderNo.trim().isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/user-center");
+                return;
+            }
+
+            // 验证订单是否属于当前用户
+            Order order = orderService.getByOrderNo(orderNo);
+            if (order == null || !order.getCustomerId().equals(currentUser.getId())) {
+                resp.sendRedirect(req.getContextPath() + "/user-center");
+                return;
+            }
+
+            // 获取订单中的所有商品
+            List<OrderItem> orderItems = orderService.getOrderItems(order.getId());
+
+            req.setAttribute("order", order);
+            req.setAttribute("orderItems", orderItems);
+            req.getRequestDispatcher("/evaluation.jsp").forward(req, resp);
+        }
+    }
+
+    private void viewEvaluation(HttpServletRequest req, HttpServletResponse resp, User currentUser) throws ServletException, IOException {
         String orderNo = req.getParameter("orderNo");
-        if (orderNo == null || orderNo.trim().isEmpty()) {
+        String productIdStr = req.getParameter("productId");
+        
+        if (orderNo == null || productIdStr == null) {
             resp.sendRedirect(req.getContextPath() + "/user-center");
             return;
         }
 
-        // 验证订单是否属于当前用户
+        Long productId = Long.parseLong(productIdStr);
         Order order = orderService.getByOrderNo(orderNo);
         if (order == null || !order.getCustomerId().equals(currentUser.getId())) {
             resp.sendRedirect(req.getContextPath() + "/user-center");
             return;
         }
 
-        // 获取订单中的所有商品
-        List<OrderItem> orderItems = orderService.getOrderItems(order.getId());
+        // 获取该商品的评价
+        List<com.taobao.model.Evaluation> evaluations = evaluationService.listProductEvaluations(productId);
+        com.taobao.model.Evaluation evaluation = null;
+        for (com.taobao.model.Evaluation eval : evaluations) {
+            if (eval.getOrderId().equals(order.getId()) && eval.getCustomerId().equals(currentUser.getId())) {
+                evaluation = eval;
+                break;
+            }
+        }
 
-        req.setAttribute("order", order);
-        req.setAttribute("orderItems", orderItems);
-        req.getRequestDispatcher("/evaluation.jsp").forward(req, resp);
+        // 获取商品信息
+        com.taobao.service.ProductService productService = new com.taobao.service.ProductService();
+        com.taobao.model.Product product = productService.getById(productId);
+        
+        List<OrderItem> orderItems = orderService.getOrderItems(order.getId());
+        String productName = product != null ? product.getName() : "";
+        String productImage = product != null ? product.getMainImage() : "";
+
+        req.setAttribute("evaluation", evaluation);
+        req.setAttribute("orderNo", orderNo);
+        req.setAttribute("productName", productName);
+        req.setAttribute("productImage", productImage);
+        req.getRequestDispatcher("/view_evaluation.jsp").forward(req, resp);
     }
 
     @Override

@@ -1,6 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="com.taobao.model.User" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%
+    User currentUser = (User) session.getAttribute("currentUser");
+%>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -40,6 +44,56 @@
 
         .nav-search {
             max-width: 500px;
+        }
+
+        .user-greeting {
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .nav-actions .btn {
+            border-radius: 20px;
+            padding: 6px 20px;
+            font-weight: 500;
+        }
+
+        /* 统一登录、注册按钮颜色 */
+        .nav-actions .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-actions .btn-primary:hover {
+            background: var(--primary-light);
+            border-color: var(--primary-light);
+            color: white;
+        }
+
+        .nav-actions .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .nav-actions .btn-outline-primary:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-cart {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-cart:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .btn-cart i {
+            margin-right: 5px;
         }
 
         .nav-search .form-control:focus {
@@ -381,13 +435,65 @@
         <a class="navbar-brand" href="index.jsp">
             <i class="fas fa-shopping-bag me-2"></i>哇塞淘宝大卖场
         </a>
-        <form class="nav-search d-flex" action="product" method="get">
-            <input type="hidden" name="action" value="search">
-            <input class="form-control rounded-start-pill" type="search" name="keyword" value="${keyword}" placeholder="搜索商品...">
-            <button class="btn rounded-end-pill" type="submit">
-                <i class="fas fa-search"></i>
-            </button>
-        </form>
+
+        <div class="nav-search flex-grow-1 mx-4">
+            <form class="d-flex" action="product" method="get">
+                <input type="hidden" name="action" value="search">
+                <input class="form-control rounded-start-pill" type="search" name="keyword" value="${keyword}" placeholder="搜索商品名称...">
+                <button class="btn rounded-end-pill" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+
+        <div class="nav-actions d-flex align-items-center">
+            <%
+                if (currentUser == null) {
+            %>
+            <a href="login.jsp" class="btn btn-outline-primary me-2">登录</a>
+            <a href="register.jsp" class="btn btn-primary">注册</a>
+            <%
+            } else {
+            %>
+            <span class="user-greeting me-3">
+                <i class="fas fa-user-circle me-1"></i>欢迎，<%= currentUser.getUsername() %>
+            </span>
+            <%
+                String role = currentUser.getRole();
+                if ("ADMIN".equals(role)) {
+            %>
+            <a href="admin" class="btn btn-outline-primary me-2">运营后台</a>
+            <%
+            } else if ("SHOP".equals(role)) {
+            %>
+            <a href="shop-admin" class="btn btn-outline-primary me-2">店铺管理</a>
+            <%
+            } else if ("CUSTOMER".equals(role) || role == null) {
+            %>
+            <a href="user-center" class="btn btn-outline-secondary me-2">
+                <i class="fas fa-user me-1"></i>个人中心
+            </a>
+            <a href="cart" class="btn btn-cart me-2">
+                <i class="fas fa-shopping-cart"></i>购物车
+            </a>
+            <%
+            } else {
+            %>
+            <a href="user-center" class="btn btn-outline-secondary me-2">个人中心</a>
+            <a href="cart" class="btn btn-cart me-2">购物车</a>
+            <%
+                }
+            %>
+            <form method="post" action="auth" class="d-inline">
+                <input type="hidden" name="action" value="logout">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </form>
+            <%
+                }
+            %>
+        </div>
     </div>
 </nav>
 

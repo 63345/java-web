@@ -1,9 +1,11 @@
 package com.taobao.web;
 
+import com.taobao.model.Evaluation;
 import com.taobao.model.Logistics;
 import com.taobao.model.Order;
 import com.taobao.model.OrderItem;
 import com.taobao.model.User;
+import com.taobao.service.EvaluationService;
 import com.taobao.service.OrderService;
 
 import javax.servlet.ServletException;
@@ -16,11 +18,13 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @WebServlet("/user-center")
 public class UserCenterServlet extends HttpServlet {
 
     private final OrderService orderService = new OrderService();
+    private final EvaluationService evaluationService = new EvaluationService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -30,18 +34,56 @@ public class UserCenterServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/login.jsp");
             return;
         }
-        List<Order> orders = orderService.listCustomerOrders(currentUser.getId());
+        List<Order> allOrders = orderService.listCustomerOrders(currentUser.getId());
+        
+        // 获取状态筛选参数
+        String statusFilter = req.getParameter("status");
+        List<Order> orders = allOrders;
+        if (statusFilter != null && !statusFilter.isEmpty()) {
+            final String filter = statusFilter;
+            orders = allOrders.stream()
+                    .filter(order -> {
+                        if ("WAIT_PAY".equals(filter)) return "WAIT_PAY".equals(order.getStatus());
+                        if ("PAID".equals(filter)) return "PAID".equals(order.getStatus());
+                        if ("SHIPPED".equals(filter)) return "SHIPPED".equals(order.getStatus());
+                        if ("RECEIVED".equals(filter)) return "RECEIVED".equals(order.getStatus()) || "COMMENTED".equals(order.getStatus());
+                        return true;
+                    })
+                    .collect(Collectors.toList());
+        }
+        
+        // 传递所有订单用于计算数量
+        req.setAttribute("allOrders", allOrders);
+        
         Map<Long, Logistics> logisticsMap = new HashMap<>();
         Map<Long, List<OrderItem>> orderItemsMap = new HashMap<>();
+        Map<String, Map<Long, Evaluation>> evaluationMap = new HashMap<>(); // orderNo -> productId -> Evaluation
+        
         for (Order order : orders) {
             Logistics logistics = orderService.getLogistics(order.getId());
             logisticsMap.put(order.getId(), logistics);
             List<OrderItem> orderItems = orderService.getOrderItems(order.getId());
             orderItemsMap.put(order.getId(), orderItems);
+            
+            // 获取每个商品的评价信息
+            Map<Long, Evaluation> productEvalMap = new HashMap<>();
+            for (OrderItem item : orderItems) {
+                List<Evaluation> evals = evaluationService.listProductEvaluations(item.getProductId());
+                for (Evaluation eval : evals) {
+                    if (eval.getOrderId().equals(order.getId()) && eval.getCustomerId().equals(currentUser.getId())) {
+                        productEvalMap.put(item.getProductId(), eval);
+                        break;
+                    }
+                }
+            }
+            evaluationMap.put(order.getOrderNo(), productEvalMap);
         }
+        
         req.setAttribute("orders", orders);
         req.setAttribute("logisticsMap", logisticsMap);
         req.setAttribute("orderItemsMap", orderItemsMap);
+        req.setAttribute("evaluationMap", evaluationMap);
+        req.setAttribute("statusFilter", statusFilter);
         req.getRequestDispatcher("/user_center.jsp").forward(req, resp);
     }
 }

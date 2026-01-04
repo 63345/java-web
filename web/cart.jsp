@@ -410,6 +410,77 @@
             });
         })();
     </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 数量增减按钮
+            document.querySelectorAll('.quantity-increase, .quantity-decrease').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const form = this.closest('.quantity-form');
+                    const input = form.querySelector('.quantity-input');
+                    let quantity = parseInt(input.value) || 1;
+                    
+                    if (this.classList.contains('quantity-increase')) {
+                        quantity++;
+                    } else {
+                        quantity = Math.max(1, quantity - 1);
+                    }
+                    
+                    input.value = quantity;
+                    updateSubtotal(form);
+                    form.submit();
+                });
+            });
+
+            // 数量输入框变化时更新小计
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('change', function() {
+                    const form = this.closest('.quantity-form');
+                    let quantity = parseInt(this.value) || 1;
+                    if (quantity < 1) quantity = 1;
+                    this.value = quantity;
+                    updateSubtotal(form);
+                    form.submit();
+                });
+            });
+
+            // 更新小计
+            function updateSubtotal(form) {
+                const productId = form.dataset.productId;
+                const price = parseFloat(form.dataset.price);
+                const quantity = parseInt(form.querySelector('.quantity-input').value) || 1;
+                const subtotal = price * quantity;
+                
+                const subtotalElement = document.querySelector(`.cart-item-subtotal[data-product-id="${productId}"]`);
+                if (subtotalElement) {
+                    subtotalElement.textContent = subtotal.toFixed(2);
+                }
+                
+                // 更新总计
+                updateTotal();
+            }
+
+            // 更新总计
+            function updateTotal() {
+                let total = 0;
+                document.querySelectorAll('.cart-item-subtotal').forEach(el => {
+                    total += parseFloat(el.textContent) || 0;
+                });
+                
+                const totalElements = document.querySelectorAll('.summary-total-amount, .summary-item span:last-child');
+                totalElements.forEach(el => {
+                    if (el.classList.contains('summary-total-amount')) {
+                        el.textContent = total.toFixed(2);
+                    } else if (el.textContent.includes('¥')) {
+                        // 更新商品总价
+                        const parent = el.closest('.summary-item');
+                        if (parent && parent.querySelector('span:first-child').textContent.includes('商品总价')) {
+                            el.textContent = '¥' + total.toFixed(2);
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 </head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
@@ -513,11 +584,20 @@
                                 </td>
                                 <td class="text-center">
                                     <div class="cart-item-quantity justify-content-center">
-                                        <span class="quantity-badge">${item.quantity}</span>
+                                        <form method="post" action="cart" class="d-inline quantity-form" data-product-id="${item.productId}" data-price="${item.productPrice}">
+                                            <input type="hidden" name="action" value="update">
+                                            <input type="hidden" name="productId" value="${item.productId}">
+                                            <div class="input-group" style="max-width: 120px; margin: 0 auto;">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm quantity-decrease" style="border-radius: 20px 0 0 20px;">-</button>
+                                                <input type="number" name="quantity" class="form-control form-control-sm text-center quantity-input" 
+                                                       value="${item.quantity}" min="1" style="border-radius: 0;">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm quantity-increase" style="border-radius: 0 20px 20px 0;">+</button>
+                                            </div>
+                                        </form>
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <div class="cart-item-subtotal">${item.subtotal}</div>
+                                    <div class="cart-item-subtotal" data-product-id="${item.productId}">${item.subtotal}</div>
                                 </td>
                                 <td class="text-center">
                                     <a href="cart?action=remove&productId=${item.productId}" class="btn btn-remove">

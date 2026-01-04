@@ -249,6 +249,8 @@
             color: var(--text-light);
             transition: var(--transition);
             position: relative;
+            text-decoration: none;
+            display: inline-block;
         }
 
         .order-tab:hover {
@@ -585,7 +587,7 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
     <div class="container">
         <a class="navbar-brand" href="index.jsp">
-            <i class="fas fa-shopping-bag me-2"></i>淘宝商城
+            <i class="fas fa-shopping-bag me-2"></i>淘宝大卖场
         </a>
         <div class="d-flex align-items-center">
             <span class="navbar-text me-3 fw-bold">
@@ -621,7 +623,7 @@
                     <div class="user-stats">
                         <div class="stat-item">
                             <div class="stat-value">
-                                <c:set var="orderCount" value="${orders != null ? orders.size() : 0}"/>
+                                <c:set var="orderCount" value="${allOrders != null ? allOrders.size() : 0}"/>
                                 ${orderCount}
                             </div>
                             <div class="stat-label">全部订单</div>
@@ -629,7 +631,7 @@
                         <div class="stat-item">
                             <div class="stat-value">
                                 <c:set var="waitPayCount" value="0"/>
-                                <c:forEach var="order" items="${orders}">
+                                <c:forEach var="order" items="${allOrders}">
                                     <c:if test="${order.status == 'WAIT_PAY'}">
                                         <c:set var="waitPayCount" value="${waitPayCount + 1}"/>
                                     </c:if>
@@ -641,7 +643,7 @@
                         <div class="stat-item">
                             <div class="stat-value">
                                 <c:set var="waitReceiveCount" value="0"/>
-                                <c:forEach var="order" items="${orders}">
+                                <c:forEach var="order" items="${allOrders}">
                                     <c:if test="${order.status == 'SHIPPED'}">
                                         <c:set var="waitReceiveCount" value="${waitReceiveCount + 1}"/>
                                     </c:if>
@@ -707,32 +709,61 @@
                 </h5>
 
                 <div class="order-tabs">
-                    <button class="order-tab active">
+                    <a href="user-center" class="order-tab ${empty statusFilter ? 'active' : ''}">
                         全部订单
-                        <c:if test="${orderCount > 0}">
-                            <span class="badge bg-primary">${orderCount}</span>
+                        <c:set var="allCount" value="${allOrders != null ? allOrders.size() : 0}"/>
+                        <c:if test="${allCount > 0}">
+                            <span class="badge bg-primary">${allCount}</span>
                         </c:if>
-                    </button>
-                    <button class="order-tab">
+                    </a>
+                    <a href="user-center?status=WAIT_PAY" class="order-tab ${statusFilter == 'WAIT_PAY' ? 'active' : ''}">
                         待付款
+                        <c:set var="waitPayCount" value="0"/>
+                        <c:forEach var="order" items="${allOrders}">
+                            <c:if test="${order.status == 'WAIT_PAY'}">
+                                <c:set var="waitPayCount" value="${waitPayCount + 1}"/>
+                            </c:if>
+                        </c:forEach>
                         <c:if test="${waitPayCount > 0}">
                             <span class="badge bg-danger">${waitPayCount}</span>
                         </c:if>
-                    </button>
-                    <button class="order-tab">
+                    </a>
+                    <a href="user-center?status=PAID" class="order-tab ${statusFilter == 'PAID' ? 'active' : ''}">
                         待发货
-                        <span class="badge bg-warning">0</span>
-                    </button>
-                    <button class="order-tab">
+                        <c:set var="waitShipCount" value="0"/>
+                        <c:forEach var="order" items="${allOrders}">
+                            <c:if test="${order.status == 'PAID'}">
+                                <c:set var="waitShipCount" value="${waitShipCount + 1}"/>
+                            </c:if>
+                        </c:forEach>
+                        <c:if test="${waitShipCount > 0}">
+                            <span class="badge bg-warning">${waitShipCount}</span>
+                        </c:if>
+                    </a>
+                    <a href="user-center?status=SHIPPED" class="order-tab ${statusFilter == 'SHIPPED' ? 'active' : ''}">
                         待收货
+                        <c:set var="waitReceiveCount" value="0"/>
+                        <c:forEach var="order" items="${allOrders}">
+                            <c:if test="${order.status == 'SHIPPED'}">
+                                <c:set var="waitReceiveCount" value="${waitReceiveCount + 1}"/>
+                            </c:if>
+                        </c:forEach>
                         <c:if test="${waitReceiveCount > 0}">
                             <span class="badge bg-info">${waitReceiveCount}</span>
                         </c:if>
-                    </button>
-                    <button class="order-tab">
+                    </a>
+                    <a href="user-center?status=RECEIVED" class="order-tab ${statusFilter == 'RECEIVED' ? 'active' : ''}">
                         待评价
-                        <span class="badge bg-success">0</span>
-                    </button>
+                        <c:set var="waitCommentCount" value="0"/>
+                        <c:forEach var="order" items="${allOrders}">
+                            <c:if test="${order.status == 'RECEIVED'}">
+                                <c:set var="waitCommentCount" value="${waitCommentCount + 1}"/>
+                            </c:if>
+                        </c:forEach>
+                        <c:if test="${waitCommentCount > 0}">
+                            <span class="badge bg-success">${waitCommentCount}</span>
+                        </c:if>
+                    </a>
                 </div>
 
                 <c:if test="${empty orders}">
@@ -816,25 +847,30 @@
 
                         <!-- 评价表单 -->
                         <c:if test="${order.status == 'RECEIVED' || order.status == 'COMMENTED'}">
-                            <c:set var="hasUncommentedItems" value="false"/>
+                            <c:set var="orderEvalMap" value="${evaluationMap[order.orderNo]}"/>
                             <c:forEach var="item" items="${orderItemsMap[order.id]}">
-                                <!-- 这里可以添加逻辑检查哪些商品还未评价 -->
-                                <c:set var="hasUncommentedItems" value="true"/>
-                            </c:forEach>
-
-                            <c:if test="${hasUncommentedItems}">
+                                <c:set var="itemEvaluation" value="${orderEvalMap != null ? orderEvalMap[item.productId] : null}"/>
                                 <div class="evaluation-form">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div>
                                             <i class="fas fa-star text-warning me-2"></i>
-                                            <span class="fw-bold">评价商品</span>
+                                            <span class="fw-bold">${item.productName}</span>
                                         </div>
-                                        <a href="evaluation?orderNo=${order.orderNo}" class="btn btn-sm btn-outline-primary">
-                                            <i class="fas fa-pen me-1"></i>去评价
-                                        </a>
+                                        <c:choose>
+                                            <c:when test="${not empty itemEvaluation}">
+                                                <a href="evaluation?action=view&orderNo=${order.orderNo}&productId=${item.productId}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye me-1"></i>查看评价
+                                                </a>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <a href="evaluation?orderNo=${order.orderNo}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-pen me-1"></i>去评价
+                                                </a>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </div>
                                 </div>
-                            </c:if>
+                            </c:forEach>
                         </c:if>
 
                         <div class="order-actions">
@@ -874,31 +910,18 @@
     <div class="container">
         <div class="row">
             <div class="col-md-6">
-                <h5><i class="fas fa-shopping-bag me-2"></i>淘宝商城</h5>
+                <h5><i class="fas fa-shopping-bag me-2"></i>淘宝大卖场</h5>
                 <p class="mb-0">为您提供优质的商品和便捷的购物体验</p>
             </div>
             <div class="col-md-6 text-end">
-                <p class="mb-0">© 2024 淘宝商城 版权所有</p>
+                <p class="mb-0">© 2024 淘宝大卖场 版权所有</p>
             </div>
         </div>
     </div>
 </footer>
 
 <script>
-    // 选项卡切换功能
-    document.querySelectorAll('.order-tab').forEach(tab => {
-        tab.addEventListener('click', function() {
-            // 移除所有tab的active类
-            document.querySelectorAll('.order-tab').forEach(t => {
-                t.classList.remove('active');
-            });
-            // 添加当前tab的active类
-            this.classList.add('active');
-
-            // 这里可以添加根据tab显示不同订单列表的逻辑
-            // 由于后端没有提供筛选接口，这里只做UI切换
-        });
-    });
+    // 选项卡切换功能（已通过链接实现，这里保留以防需要）
 
     // 星星评分功能
     document.querySelectorAll('.star-rating i').forEach(star => {

@@ -28,8 +28,20 @@ public class CartServlet extends HttpServlet {
             add(req, resp);
         } else if ("remove".equals(action)) {
             remove(req, resp);
+        } else if ("update".equals(action)) {
+            update(req, resp);
         } else {
             showCart(req, resp);
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String action = req.getParameter("action");
+        if ("update".equals(action)) {
+            update(req, resp);
+        } else {
+            doGet(req, resp);
         }
     }
 
@@ -76,6 +88,35 @@ public class CartServlet extends HttpServlet {
         Map<Long, CartItem> cart = getCart(session);
         cart.remove(productId);
         session.setAttribute("cart", cart);
+        resp.sendRedirect(req.getContextPath() + "/cart");
+    }
+
+    private void update(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        Object user = req.getSession().getAttribute("currentUser");
+        if (user == null) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            return;
+        }
+        String idStr = req.getParameter("productId");
+        String qtyStr = req.getParameter("quantity");
+        if (idStr == null || qtyStr == null) {
+            resp.sendRedirect(req.getContextPath() + "/cart");
+            return;
+        }
+        Long productId = Long.parseLong(idStr);
+        int quantity = Integer.parseInt(qtyStr);
+        if (quantity <= 0) {
+            // 如果数量为0或负数，则删除该商品
+            remove(req, resp);
+            return;
+        }
+        HttpSession session = req.getSession();
+        Map<Long, CartItem> cart = getCart(session);
+        CartItem item = cart.get(productId);
+        if (item != null) {
+            item.setQuantity(quantity);
+            session.setAttribute("cart", cart);
+        }
         resp.sendRedirect(req.getContextPath() + "/cart");
     }
 
