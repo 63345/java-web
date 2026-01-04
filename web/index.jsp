@@ -169,8 +169,8 @@
         }
 
         .product-image {
-            height: 200px;
             width: 100%;
+            aspect-ratio: 1 / 1;
             object-fit: cover;
             background-color: #f9f9f9;
             padding: 10px;
@@ -237,6 +237,30 @@
             border-radius: 20px;
             padding: 6px 20px;
             font-weight: 500;
+        }
+
+        /* 统一登录、注册按钮颜色 */
+        .nav-actions .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-actions .btn-primary:hover {
+            background: var(--primary-light);
+            border-color: var(--primary-light);
+            color: white;
+        }
+
+        .nav-actions .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .nav-actions .btn-outline-primary:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
         }
 
         .btn-cart {
@@ -418,7 +442,7 @@
         <div class="col-lg-9">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h4 class="section-title m-0">热卖商品推荐</h4>
-                <a href="product" class="text-decoration-none text-primary">
+                <a href="product" class="text-decoration-none" style="color: var(--primary-color);">
                     查看更多 <i class="fas fa-arrow-right ms-1"></i>
                 </a>
             </div>

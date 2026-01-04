@@ -239,6 +239,26 @@ public class ProductDao {
         return 0;
     }
 
+    /**
+     * 减少商品库存
+     * @param productId 商品ID
+     * @param quantity 减少的数量
+     * @return 更新行数
+     */
+    public int decreaseStock(Long productId, int quantity) {
+        String sql = "UPDATE product SET stock = stock - ? WHERE id = ? AND stock >= ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quantity);
+            ps.setLong(2, productId);
+            ps.setInt(3, quantity);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
     private Product mapRow(ResultSet rs) throws SQLException {
         Product p = new Product();
         p.setId(rs.getLong("id"));

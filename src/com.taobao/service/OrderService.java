@@ -84,8 +84,23 @@ public class OrderService {
     }
 
     public boolean pay(String orderNo) {
+        Order order = orderDao.findByOrderNo(orderNo);
+        if (order == null) {
+            return false;
+        }
+        
+        // 更新订单状态和支付时间
         int r1 = orderDao.updateStatus(orderNo, "PAID");
         int r2 = orderDao.updatePayTime(orderNo);
+        
+        // 更新商品库存：减少每个订单项对应商品的库存
+        if (r1 > 0 && r2 > 0) {
+            List<OrderItem> orderItems = orderItemDao.findByOrderId(order.getId());
+            for (OrderItem item : orderItems) {
+                productDao.decreaseStock(item.getProductId(), item.getQuantity());
+            }
+        }
+        
         return r1 > 0 && r2 > 0;
     }
 

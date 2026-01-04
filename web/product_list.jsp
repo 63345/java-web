@@ -195,8 +195,8 @@
         }
 
         .product-image {
-            height: 220px;
             width: 100%;
+            aspect-ratio: 1 / 1;
             object-fit: cover;
             background-color: #f9f9f9;
             padding: 15px;
@@ -259,7 +259,7 @@
         }
 
         .page-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
             color: white;
             padding: 30px;
             border-radius: var(--radius);

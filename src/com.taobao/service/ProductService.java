@@ -61,6 +61,16 @@ public class ProductService {
     public boolean changeStatus(Long productId, String status) {
         return productDao.updateStatus(productId, status) > 0;
     }
+
+    /**
+     * 减少商品库存
+     * @param productId 商品ID
+     * @param quantity 减少的数量
+     * @return 是否成功
+     */
+    public boolean decreaseStock(Long productId, int quantity) {
+        return productDao.decreaseStock(productId, quantity) > 0;
+    }
 }
 
 
