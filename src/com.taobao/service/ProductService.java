@@ -71,6 +71,16 @@ public class ProductService {
     public boolean decreaseStock(Long productId, int quantity) {
         return productDao.decreaseStock(productId, quantity) > 0;
     }
+
+    /**
+     * 增加商品销量
+     * @param productId 商品ID
+     * @param quantity 增加的数量
+     * @return 是否成功
+     */
+    public boolean increaseSalesVolume(Long productId, int quantity) {
+        return productDao.increaseSalesVolume(productId, quantity) > 0;
+    }
 }
 
 

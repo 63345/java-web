@@ -89,15 +89,23 @@ public class OrderService {
             return false;
         }
         
+        // 如果订单已经支付过，避免重复更新库存和销量
+        if ("PAID".equals(order.getStatus())) {
+            return true;
+        }
+        
         // 更新订单状态和支付时间
         int r1 = orderDao.updateStatus(orderNo, "PAID");
         int r2 = orderDao.updatePayTime(orderNo);
         
-        // 更新商品库存：减少每个订单项对应商品的库存
+        // 更新商品库存和销量：减少库存，增加销量
         if (r1 > 0 && r2 > 0) {
             List<OrderItem> orderItems = orderItemDao.findByOrderId(order.getId());
             for (OrderItem item : orderItems) {
+                // 减少库存
                 productDao.decreaseStock(item.getProductId(), item.getQuantity());
+                // 增加销量
+                productDao.increaseSalesVolume(item.getProductId(), item.getQuantity());
             }
         }
         

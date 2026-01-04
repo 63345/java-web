@@ -379,7 +379,7 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
     <div class="container">
         <a class="navbar-brand" href="index.jsp">
-            <i class="fas fa-shopping-bag me-2"></i>淘宝商城
+            <i class="fas fa-shopping-bag me-2"></i>哇塞淘宝大卖场
         </a>
         <form class="nav-search d-flex" action="product" method="get">
             <input type="hidden" name="action" value="search">
@@ -573,7 +573,7 @@
     <div class="container">
         <div class="row">
             <div class="col-md-6">
-                <h5><i class="fas fa-shopping-bag me-2"></i>淘宝商城</h5>
+                <h5><i class="fas fa-shopping-bag me-2"></i>哇塞淘宝大卖场</h5>
                 <p class="mb-0">为您提供优质的商品和便捷的购物体验</p>
             </div>
             <div class="col-md-6 text-end">

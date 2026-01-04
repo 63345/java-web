@@ -259,6 +259,25 @@ public class ProductDao {
         return 0;
     }
 
+    /**
+     * 增加商品销量
+     * @param productId 商品ID
+     * @param quantity 增加的数量
+     * @return 更新行数
+     */
+    public int increaseSalesVolume(Long productId, int quantity) {
+        String sql = "UPDATE product SET sales_volume = sales_volume + ? WHERE id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quantity);
+            ps.setLong(2, productId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
     private Product mapRow(ResultSet rs) throws SQLException {
         Product p = new Product();
         p.setId(rs.getLong("id"));
