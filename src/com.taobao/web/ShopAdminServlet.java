@@ -146,6 +146,13 @@ public class ShopAdminServlet extends HttpServlet {
         req.setAttribute("totalProducts", totalProducts);
 
         // 转发到JSP
+//        req.getRequestDispatcher("/shop_admin.jsp").forward(req, resp);
+        // 在转发到JSP之前，检查是否有滚动参数
+        if (req.getParameter("scrollTo") != null) {
+            req.setAttribute("scrollTo", req.getParameter("scrollTo"));
+        }
+
+        // 转发到JSP
         req.getRequestDispatcher("/shop_admin.jsp").forward(req, resp);
     }
 

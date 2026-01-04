@@ -801,6 +801,7 @@
             <h5 class="mb-0">订单管理</h5>
             <form method="get" action="shop-admin" class="d-flex" style="max-width: 500px;" id="orderSearchForm">
                 <input type="hidden" name="tab" value="orders">
+                <input type="hidden" name="scrollTo" value="orders-section">
                 <div class="input-group input-group-sm">
                     <input type="text" name="orderKeyword" class="form-control" placeholder="订单号/地址/商品名称"
                            value="${param.orderKeyword}" id="orderSearchInput">
@@ -820,7 +821,7 @@
                 </div>
             </form>
         </div>
-        <div class="card-body">
+        <div class="card-body" id="orders-section">
             <!-- 查询结果提示 -->
             <c:if test="${not empty orderSearchMessage}">
                 <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
@@ -831,16 +832,16 @@
                                 <span class="ms-2">关键词: "${param.orderKeyword}"</span>
                             </c:if>
                             <c:if test="${not empty param.orderStatus}">
-                            <span class="ms-2">状态:
-                                <c:choose>
-                                    <c:when test="${param.orderStatus == 'WAIT_PAY'}">待付款</c:when>
-                                    <c:when test="${param.orderStatus == 'PAID'}">已付款</c:when>
-                                    <c:when test="${param.orderStatus == 'SHIPPED'}">已发货</c:when>
-                                    <c:when test="${param.orderStatus == 'RECEIVED'}">已收货</c:when>
-                                    <c:when test="${param.orderStatus == 'CANCELLED'}">已取消</c:when>
-                                    <c:when test="${param.orderStatus == 'COMMENTED'}">已评价</c:when>
-                                </c:choose>
-                            </span>
+                        <span class="ms-2">状态:
+                            <c:choose>
+                                <c:when test="${param.orderStatus == 'WAIT_PAY'}">待付款</c:when>
+                                <c:when test="${param.orderStatus == 'PAID'}">已付款</c:when>
+                                <c:when test="${param.orderStatus == 'SHIPPED'}">已发货</c:when>
+                                <c:when test="${param.orderStatus == 'RECEIVED'}">已收货</c:when>
+                                <c:when test="${param.orderStatus == 'CANCELLED'}">已取消</c:when>
+                                <c:when test="${param.orderStatus == 'COMMENTED'}">已评价</c:when>
+                            </c:choose>
+                        </span>
                             </c:if>
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -1596,6 +1597,115 @@
             orderSearchForm.onsubmit = validateOrderSearch;
         }
     });
+
+    // 页面加载时处理滚动定位
+    window.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        const scrollTo = urlParams.get('scrollTo');
+
+        // 如果有滚动到订单部分的参数，执行滚动
+        if (scrollTo === 'orders-section' || tab === 'orders') {
+            setTimeout(() => {
+                const ordersSection = document.getElementById('orders-section');
+                if (ordersSection) {
+                    ordersSection.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+
+                    // 可选：高亮订单部分
+                    const ordersCard = ordersSection.closest('.card');
+                    if (ordersCard) {
+                        ordersCard.style.boxShadow = '0 0 0 3px rgba(67, 97, 238, 0.3)';
+                        ordersCard.style.transition = 'box-shadow 0.3s ease';
+
+                        setTimeout(() => {
+                            ordersCard.style.boxShadow = '';
+                        }, 2000);
+                    }
+                }
+            }, 300);
+        }
+
+        // 处理其他tab的参数
+        if (tab === 'products') {
+            const listTab = document.getElementById('list-product-tab');
+            const listPane = document.getElementById('list-product');
+            const addTab = document.getElementById('add-product-tab');
+            const addPane = document.getElementById('add-product');
+
+            if (listTab && listPane && addTab && addPane) {
+                addTab.classList.remove('active');
+                addPane.classList.remove('show', 'active');
+                listTab.classList.add('active');
+                listPane.classList.add('show', 'active');
+            }
+        } else if (tab === 'shop') {
+            setTimeout(function() {
+                const shopInfo = document.getElementById('shop-info');
+                if (shopInfo) {
+                    shopInfo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
+        }
+
+        // 自动关闭提示信息
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+    });
+
+    // 订单搜索验证函数（如果需要）
+    function validateOrderSearch() {
+        const keyword = document.getElementById('orderSearchInput').value.trim();
+        const status = document.querySelector('select[name="orderStatus"]').value;
+
+        // 如果没有查询条件，提醒用户
+        if (!keyword && !status) {
+            if (confirm('没有输入查询条件，将显示所有订单，确定吗？')) {
+                return true;
+            }
+            return false;
+        }
+
+        if (keyword && keyword.length > 50) {
+            alert('搜索关键词过长，请控制在50个字符以内');
+            return false;
+        }
+
+        return true;
+    }
+
+    // 绑定表单验证
+    document.addEventListener('DOMContentLoaded', function() {
+        const orderSearchForm = document.getElementById('orderSearchForm');
+        if (orderSearchForm) {
+            orderSearchForm.onsubmit = validateOrderSearch;
+        }
+    });
+
+    // 重置按钮点击时也添加滚动参数
+    document.addEventListener('DOMContentLoaded', function() {
+        const resetLink = document.querySelector('a[href="shop-admin?tab=orders"]');
+        if (resetLink) {
+            resetLink.href = 'shop-admin?tab=orders&scrollTo=orders-section';
+        }
+    });
+
+    // 添加快捷查询功能（可选）
+    function quickOrderSearch(status) {
+        // 清空其他查询条件
+        document.getElementById('orderSearchInput').value = '';
+        document.querySelector('select[name="orderStatus"]').value = status;
+
+        // 提交表单
+        document.getElementById('orderSearchForm').submit();
+    }
 </script>
 </body>
 </html>
