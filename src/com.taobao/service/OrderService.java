@@ -161,35 +161,35 @@ public class OrderService {
         return orderItemDao.findByOrderId(orderId);
     }
 
-    public List<Order> listCustomerOrders(Long customerId) {
-        try {
-            ResultSet rs = orderDao.listByCustomer(customerId);
-            List<Order> list = new ArrayList<>();
-            while (rs.next()) {
-                list.add(mapRow(rs));
-            }
-            rs.getStatement().getConnection().close();
-            return list;
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return new ArrayList<>();
-    }
-
-    public List<Order> listShopOrders(Long shopId) {
-        try {
-            ResultSet rs = orderDao.listByShop(shopId);
-            List<Order> list = new ArrayList<>();
-            while (rs.next()) {
-                list.add(mapRow(rs));
-            }
-            rs.getStatement().getConnection().close();
-            return list;
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return new ArrayList<>();
-    }
+//    public List<Order> listCustomerOrders(Long customerId) {
+//        try {
+//            ResultSet rs = orderDao.listByCustomer(customerId);
+//            List<Order> list = new ArrayList<>();
+//            while (rs.next()) {
+//                list.add(mapRow(rs));
+//            }
+//            rs.getStatement().getConnection().close();
+//            return list;
+//        } catch (SQLException e) {
+//            e.printStackTrace();
+//        }
+//        return new ArrayList<>();
+//    }
+//
+//    public List<Order> listShopOrders(Long shopId) {
+//        try {
+//            ResultSet rs = orderDao.listByShop(shopId);
+//            List<Order> list = new ArrayList<>();
+//            while (rs.next()) {
+//                list.add(mapRow(rs));
+//            }
+//            rs.getStatement().getConnection().close();
+//            return list;
+//        } catch (SQLException e) {
+//            e.printStackTrace();
+//        }
+//        return new ArrayList<>();
+//    }
 
     private String generateOrderNo() {
         return System.currentTimeMillis() + UUID.randomUUID().toString().substring(0, 6);
@@ -210,6 +210,29 @@ public class OrderService {
         o.setShipTime(rs.getTimestamp("ship_time"));
         o.setReceiveTime(rs.getTimestamp("receive_time"));
         return o;
+    }
+
+    // 新增：根据店铺ID、关键词和状态查询订单
+    public List<Order> searchOrdersByShop(Long shopId, String keyword, String status) {
+        if (shopId == null) {
+            return new ArrayList<>();
+        }
+        return orderDao.searchByShop(shopId, keyword, status);
+    }
+
+    // 修改：适配新的DAO方法
+    public List<Order> listCustomerOrders(Long customerId) {
+        return orderDao.listByCustomer(customerId);
+    }
+
+    // 修改：适配新的DAO方法
+    public List<Order> listShopOrders(Long shopId) {
+        return orderDao.listByShop(shopId);
+    }
+
+    // 新增：获取订单的商品项信息
+    public List<Object[]> getOrderItemsInfo(Long orderId) {
+        return orderDao.getOrderItemsInfo(orderId);
     }
 }
 

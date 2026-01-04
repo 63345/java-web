@@ -8,6 +8,7 @@ import com.taobao.service.OrderService;
 import com.taobao.service.ProductService;
 import com.taobao.service.ShopService;
 
+import java.util.ArrayList;
 import java.util.Map;
 
 import javax.servlet.ServletException;
@@ -37,11 +38,13 @@ public class ShopAdminServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession();
         User currentUser = (User) session.getAttribute("currentUser");
+
         // 检查登录状态
         if (currentUser == null) {
             resp.sendRedirect(req.getContextPath() + "/login.jsp");
             return;
         }
+
         // 只允许SHOP角色访问店铺管理
         String role = currentUser.getRole();
         if (!"SHOP".equals(role)) {
@@ -54,14 +57,66 @@ public class ShopAdminServlet extends HttpServlet {
             }
             return;
         }
+
+        // 获取店铺信息
         Shop shop = shopService.getShopByOwner(currentUser.getId());
-        // 如果没有店铺，跳转到创建店铺页面
         if (shop == null) {
             resp.sendRedirect(req.getContextPath() + "/shop?action=create");
-            return;
+            return;  // 只保留一个return
         }
-        
-        // 分页参数
+        req.setAttribute("shop", shop);
+
+        // 获取订单管理相关的参数
+        String tab = req.getParameter("tab");
+        String orderKeyword = req.getParameter("orderKeyword");
+        String orderStatus = req.getParameter("orderStatus");
+
+        // 订单管理逻辑
+        List<Order> orders = null;
+        if ("orders".equals(tab) || (tab == null && orderKeyword != null)) {
+            try {
+                OrderService orderService = new OrderService();
+
+                // 如果有查询参数，使用查询方法
+                if ((orderKeyword != null && !orderKeyword.trim().isEmpty()) ||
+                        (orderStatus != null && !orderStatus.trim().isEmpty())) {
+                    orders = orderService.searchOrdersByShop(shop.getId(), orderKeyword, orderStatus);
+                    req.setAttribute("orderKeyword", orderKeyword);
+                    req.setAttribute("orderStatus", orderStatus);
+
+                    // 添加查询结果消息
+                    if (orders.isEmpty()) {
+                        req.setAttribute("orderSearchMessage", "未找到符合条件的订单");
+                    } else {
+                        req.setAttribute("orderSearchMessage", "找到 " + orders.size() + " 个符合条件的订单");
+                    }
+                } else {
+                    // 否则加载所有订单
+                    orders = orderService.listShopOrders(shop.getId());
+                }
+
+                // 为每个订单获取商品项信息
+                if (orders != null && !orders.isEmpty()) {
+                    for (Order order : orders) {
+                        List<Object[]> orderItems = orderService.getOrderItemsInfo(order.getId());
+                        req.setAttribute("orderItems_" + order.getId(), orderItems);
+                    }
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                req.setAttribute("error", "加载订单失败");
+                orders = new ArrayList<Order>();
+            }
+        }
+
+        // 如果订单数据还没加载，加载默认订单数据
+        if (orders == null) {
+            OrderService orderService = new OrderService();
+            orders = orderService.listShopOrders(shop.getId());
+        }
+
+        // 分页参数 - 产品管理
         int page = 1;
         int pageSize = 10;
         String pageStr = req.getParameter("page");
@@ -73,20 +128,24 @@ public class ShopAdminServlet extends HttpServlet {
                 page = 1;
             }
         }
-        
+
+        // 获取产品数据
         List<Product> products = productService.listByShopWithPage(shop.getId(), page, pageSize);
         int totalProducts = productService.countByShop(shop.getId());
         int totalPages = (int) Math.ceil((double) totalProducts / pageSize);
-        
-        List<Order> orders = orderService.listShopOrders(shop.getId());
+
+        // 获取统计信息
         Map<String, Object> statistics = shopService.getStatistics(shop.getId());
-        req.setAttribute("shop", shop);
+
+        // 设置所有属性
         req.setAttribute("products", products);
         req.setAttribute("orders", orders);
         req.setAttribute("statistics", statistics);
         req.setAttribute("currentPage", page);
         req.setAttribute("totalPages", totalPages);
         req.setAttribute("totalProducts", totalProducts);
+
+        // 转发到JSP
         req.getRequestDispatcher("/shop_admin.jsp").forward(req, resp);
     }
 
@@ -332,6 +391,8 @@ public class ShopAdminServlet extends HttpServlet {
         }
         resp.sendRedirect(req.getContextPath() + "/shop-admin");
     }
+
+
 }
 
 

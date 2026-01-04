@@ -5,6 +5,7 @@
       <map>
         <entry key="file://$PROJECT_DIR$/web/admin_customers_content.jsp" value="file://$PROJECT_DIR$/web" />
         <entry key="file://$PROJECT_DIR$/web/admin_shops_content.jsp" value="file://$PROJECT_DIR$/web" />
+        <entry key="file://$PROJECT_DIR$/web/shop_admin.jsp" value="file://$PROJECT_DIR$/web" />
       </map>
     </option>
   </component>

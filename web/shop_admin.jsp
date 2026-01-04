@@ -795,74 +795,280 @@
     </div>
 
     <!-- 订单管理 -->
+    <!-- 订单管理 -->
     <div class="card mb-4">
-        <div class="card-header">
-            <h5>订单管理</h5>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">订单管理</h5>
+            <form method="get" action="shop-admin" class="d-flex" style="max-width: 500px;" id="orderSearchForm">
+                <input type="hidden" name="tab" value="orders">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="orderKeyword" class="form-control" placeholder="订单号/地址/商品名称"
+                           value="${param.orderKeyword}" id="orderSearchInput">
+                    <select name="orderStatus" class="form-select" style="max-width: 130px;">
+                        <option value="">所有状态</option>
+                        <option value="WAIT_PAY" ${param.orderStatus == 'WAIT_PAY' ? 'selected' : ''}>待付款</option>
+                        <option value="PAID" ${param.orderStatus == 'PAID' ? 'selected' : ''}>已付款</option>
+                        <option value="SHIPPED" ${param.orderStatus == 'SHIPPED' ? 'selected' : ''}>已发货</option>
+                        <option value="RECEIVED" ${param.orderStatus == 'RECEIVED' ? 'selected' : ''}>已收货</option>
+                        <option value="CANCELLED" ${param.orderStatus == 'CANCELLED' ? 'selected' : ''}>已取消</option>
+                        <option value="COMMENTED" ${param.orderStatus == 'COMMENTED' ? 'selected' : ''}>已评价</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">查询</button>
+                    <c:if test="${not empty param.orderKeyword or not empty param.orderStatus}">
+                        <a href="shop-admin?tab=orders" class="btn btn-outline-secondary">重置</a>
+                    </c:if>
+                </div>
+            </form>
         </div>
         <div class="card-body">
-            <c:if test="${empty orders}">
-                <p class="text-muted">暂无订单</p>
+            <!-- 查询结果提示 -->
+            <c:if test="${not empty orderSearchMessage}">
+                <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                                ${orderSearchMessage}
+                            <c:if test="${not empty param.orderKeyword}">
+                                <span class="ms-2">关键词: "${param.orderKeyword}"</span>
+                            </c:if>
+                            <c:if test="${not empty param.orderStatus}">
+                            <span class="ms-2">状态:
+                                <c:choose>
+                                    <c:when test="${param.orderStatus == 'WAIT_PAY'}">待付款</c:when>
+                                    <c:when test="${param.orderStatus == 'PAID'}">已付款</c:when>
+                                    <c:when test="${param.orderStatus == 'SHIPPED'}">已发货</c:when>
+                                    <c:when test="${param.orderStatus == 'RECEIVED'}">已收货</c:when>
+                                    <c:when test="${param.orderStatus == 'CANCELLED'}">已取消</c:when>
+                                    <c:when test="${param.orderStatus == 'COMMENTED'}">已评价</c:when>
+                                </c:choose>
+                            </span>
+                            </c:if>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                </div>
             </c:if>
+
+            <c:if test="${empty orders}">
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                    <p class="text-muted mt-3">
+                        <c:choose>
+                            <c:when test="${not empty param.orderKeyword or not empty param.orderStatus}">
+                                未找到符合条件的订单
+                            </c:when>
+                            <c:otherwise>
+                                暂无订单
+                            </c:otherwise>
+                        </c:choose>
+                    </p>
+                </div>
+            </c:if>
+
             <c:forEach var="order" items="${orders}">
                 <div class="border rounded p-3 mb-3">
                     <div class="row">
-                        <div class="col-md-6">
-                            <div><strong>订单号：</strong>${order.orderNo}</div>
-                            <div><strong>金额：</strong>￥${order.totalAmount}</div>
-                            <div><strong>状态：</strong>
-                                <span class="badge
-                                    ${order.status == 'WAIT_PAY' ? 'bg-secondary' : ''}
-                                    ${order.status == 'PAID' ? 'bg-primary' : ''}
-                                    ${order.status == 'SHIPPED' ? 'bg-info' : ''}
-                                    ${order.status == 'RECEIVED' ? 'bg-success' : ''}
-                                    ${order.status == 'CANCELLED' ? 'bg-danger' : ''}
-                                    ${order.status == 'COMMENTED' ? 'bg-success' : ''}">
-                                    <c:choose>
-                                        <c:when test="${order.status == 'WAIT_PAY'}">待付款</c:when>
-                                        <c:when test="${order.status == 'PAID'}">已付款</c:when>
-                                        <c:when test="${order.status == 'SHIPPED'}">已发货</c:when>
-                                        <c:when test="${order.status == 'RECEIVED'}">已收货</c:when>
-                                        <c:when test="${order.status == 'CANCELLED'}">已取消</c:when>
-                                        <c:when test="${order.status == 'COMMENTED'}">已评价</c:when>
-                                        <c:otherwise>${order.status}</c:otherwise>
-                                    </c:choose>
-                                </span>
+                        <div class="col-md-7">
+                            <div class="mb-2">
+                                <strong>订单号：</strong>
+                                <span class="text-primary fw-bold">${order.orderNo}</span>
+                                <small class="text-muted ms-2">
+                                    <i class="bi bi-calendar"></i>
+                                    <fmt:formatDate value="${order.createTime}" pattern="yyyy-MM-dd HH:mm:ss"/>
+                                </small>
                             </div>
-                            <div><strong>地址：</strong>${order.address}</div>
-                            <div><strong>创建时间：</strong>${order.createTime}</div>
-                        </div>
-                        <div class="col-md-6">
-                            <c:if test="${order.status == 'PAID'}">
-                                <form method="post" action="shop-admin" class="mb-2">
-                                    <input type="hidden" name="action" value="ship">
-                                    <input type="hidden" name="orderNo" value="${order.orderNo}">
-                                    <div class="row g-2">
-                                        <div class="col-md-5">
-                                            <input type="text" name="company" class="form-control form-control-sm" placeholder="物流公司" required>
-                                        </div>
-                                        <div class="col-md-5">
-                                            <input type="text" name="trackingNo" class="form-control form-control-sm" placeholder="运单号" required>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <button type="submit" class="btn btn-success btn-sm w-100">发货</button>
-                                        </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <strong>总金额：</strong>
+                                        <span class="fw-bold text-danger">￥${order.totalAmount}</span>
                                     </div>
-                                </form>
+                                    <div class="mb-2">
+                                        <strong>状态：</strong>
+                                        <span class="badge
+                                        ${order.status == 'WAIT_PAY' ? 'bg-secondary' : ''}
+                                        ${order.status == 'PAID' ? 'bg-primary' : ''}
+                                        ${order.status == 'SHIPPED' ? 'bg-info' : ''}
+                                        ${order.status == 'RECEIVED' ? 'bg-success' : ''}
+                                        ${order.status == 'CANCELLED' ? 'bg-danger' : ''}
+                                        ${order.status == 'COMMENTED' ? 'bg-success' : ''}">
+                                        <c:choose>
+                                            <c:when test="${order.status == 'WAIT_PAY'}">待付款</c:when>
+                                            <c:when test="${order.status == 'PAID'}">已付款</c:when>
+                                            <c:when test="${order.status == 'SHIPPED'}">已发货</c:when>
+                                            <c:when test="${order.status == 'RECEIVED'}">已收货</c:when>
+                                            <c:when test="${order.status == 'CANCELLED'}">已取消</c:when>
+                                            <c:when test="${order.status == 'COMMENTED'}">已评价</c:when>
+                                            <c:otherwise>${order.status}</c:otherwise>
+                                        </c:choose>
+                                    </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <strong>地址：</strong>
+                                        <span>${order.address}</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>支付方式：</strong>
+                                        <span>
+                                        <c:choose>
+                                            <c:when test="${order.payType == 'ALIPAY'}">支付宝</c:when>
+                                            <c:when test="${order.payType == 'WECHAT'}">微信支付</c:when>
+                                            <c:when test="${order.payType == 'BALANCE'}">余额支付</c:when>
+                                            <c:otherwise>${order.payType}</c:otherwise>
+                                        </c:choose>
+                                    </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 订单商品列表 -->
+                            <c:set var="orderItemsKey" value="orderItems_${order.id}"/>
+                            <c:if test="${not empty requestScope[orderItemsKey]}">
+                                <div class="mt-3">
+                                    <strong>商品清单：</strong>
+                                    <div class="mt-2">
+                                        <c:forEach var="item" items="${requestScope[orderItemsKey]}" varStatus="vs">
+                                            <div class="d-flex align-items-center mb-2 p-2 bg-light rounded">
+                                                <c:if test="${not empty item[4]}">
+                                                    <img src="${item[4]}" alt="${item[0]}"
+                                                         class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;"
+                                                         onerror="this.src='https://via.placeholder.com/50x50?text=商品'">
+                                                </c:if>
+                                                <c:if test="${empty item[4]}">
+                                                    <div class="me-2" style="width: 50px; height: 50px; background: #f8f9fa; display: flex; align-items: center; justify-content: center;">
+                                                        <i class="bi bi-box text-muted"></i>
+                                                    </div>
+                                                </c:if>
+                                                <div class="flex-grow-1">
+                                                    <div class="fw-medium">${item[0]}</div>
+                                                    <div class="text-muted small">
+                                                        单价: ￥${item[1]} × 数量: ${item[2]}
+                                                        <span class="ms-2 fw-medium">小计: ￥${item[3]}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </c:forEach>
+                                    </div>
+                                </div>
                             </c:if>
-                            <c:if test="${order.status == 'PAID' || order.status == 'SHIPPED'}">
-                                <form method="post" action="shop-admin" class="d-inline">
-                                    <input type="hidden" name="action" value="refund">
-                                    <input type="hidden" name="orderNo" value="${order.orderNo}">
-                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('确定要退款吗？')">退款</button>
-                                </form>
-                            </c:if>
+                        </div>
+                        <div class="col-md-5">
+                            <!-- 操作按钮区域 -->
+                            <div class="d-flex flex-column h-100">
+                                <div class="mb-3">
+                                    <strong>订单操作：</strong>
+                                </div>
+
+                                <c:if test="${order.status == 'PAID'}">
+                                    <form method="post" action="shop-admin" class="mb-2">
+                                        <input type="hidden" name="action" value="ship">
+                                        <input type="hidden" name="orderNo" value="${order.orderNo}">
+                                        <div class="row g-2">
+                                            <div class="col-md-5">
+                                                <input type="text" name="company" class="form-control form-control-sm"
+                                                       placeholder="物流公司" required value="顺丰">
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="text" name="trackingNo" class="form-control form-control-sm"
+                                                       placeholder="运单号" required>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                                    <i class="bi bi-truck"></i> 发货
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted mt-1">常用物流：顺丰、中通、圆通</small>
+                                    </form>
+                                </c:if>
+
+                                <div class="mt-auto">
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <c:if test="${order.status == 'PAID' || order.status == 'SHIPPED'}">
+                                            <form method="post" action="shop-admin" class="d-inline">
+                                                <input type="hidden" name="action" value="refund">
+                                                <input type="hidden" name="orderNo" value="${order.orderNo}">
+                                                <button type="submit" class="btn btn-danger btn-sm"
+                                                        onclick="return confirm('确定要退款给顾客吗？退款将无法撤销！')">
+                                                    <i class="bi bi-arrow-counterclockwise"></i> 退款
+                                                </button>
+                                            </form>
+                                        </c:if>
+
+                                        <c:if test="${order.status == 'SHIPPED'}">
+                                            <button type="button" class="btn btn-info btn-sm"
+                                                    onclick="showTrackingInfo('${order.orderNo}', '顺丰', 'SF123456789')">
+                                                <i class="bi bi-truck"></i> 物流跟踪
+                                            </button>
+                                        </c:if>
+
+<%--                                        <button type="button" class="btn btn-outline-primary btn-sm"--%>
+<%--                                                onclick="viewOrderDetail('${order.orderNo}')">--%>
+<%--                                            <i class="bi bi-eye"></i> 查看详情--%>
+<%--                                        </button>--%>
+
+                                        <!-- 快捷状态标签 -->
+                                        <c:if test="${order.status == 'PAID'}">
+                                            <span class="badge bg-warning">待发货</span>
+                                        </c:if>
+                                        <c:if test="${order.status == 'SHIPPED'}">
+                                            <span class="badge bg-info">运输中</span>
+                                        </c:if>
+                                        <c:if test="${order.status == 'WAIT_PAY'}">
+                                            <span class="badge bg-secondary">等待买家付款</span>
+                                        </c:if>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
+
                 </div>
             </c:forEach>
         </div>
     </div>
-</div>
+
+    <!-- 物流信息模态框 -->
+    <div class="modal fade" id="trackingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">物流信息</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">订单号</label>
+                        <div id="modalOrderNo" class="text-primary fw-bold"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">物流公司</label>
+                        <div id="modalCompany" class="text-success fw-medium"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">运单号</label>
+                        <div id="modalTrackingNo" class="text-primary fw-medium"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">物流状态</label>
+                        <div>
+                            <span class="badge bg-info">运输中</span>
+                            <span class="text-muted ms-2 small">预计1-3天送达</span>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <a id="trackingLink" href="#" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-box-arrow-up-right"></i> 官方物流查询
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -1218,6 +1424,177 @@
 
     window.addEventListener('DOMContentLoaded', function() {
         waitForCKEditorAndInit();
+    });
+
+    // 订单搜索验证
+    function validateOrderSearch() {
+        const keyword = document.getElementById('orderSearchInput').value.trim();
+        const status = document.querySelector('select[name="orderStatus"]').value;
+
+        if (!keyword && !status) {
+            // 如果都没有输入，不做验证，允许提交查询所有订单
+            return true;
+        }
+
+        if (keyword && keyword.length > 100) {
+            alert('搜索关键词过长，请控制在100个字符以内');
+            return false;
+        }
+
+        return true;
+    }
+
+    // 显示物流信息
+    function showTrackingInfo(orderNo, company, trackingNo) {
+        document.getElementById('modalOrderNo').textContent = orderNo;
+        document.getElementById('modalCompany').textContent = company || '未填写';
+        document.getElementById('modalTrackingNo').textContent = trackingNo || '未填写';
+
+        // 根据物流公司生成查询链接（这里以顺丰为例）
+        if (trackingNo) {
+            let trackingLink = '#';
+            if (company && company.includes('顺丰')) {
+                trackingLink = `https://www.sf-express.com/cn/sc/dynamic_function/waybill/#search/bill-number/${trackingNo}`;
+            } else if (company && company.includes('中通')) {
+                trackingLink = `https://www.zto.com/trace/${trackingNo}`;
+            } else if (company && company.includes('圆通')) {
+                trackingLink = `https://www.yto.net.cn/track/trace.html?waybillNo=${trackingNo}`;
+            }
+            document.getElementById('trackingLink').href = trackingLink;
+        }
+
+        const modal = new bootstrap.Modal(document.getElementById('trackingModal'));
+        modal.show();
+    }
+
+    // 页面加载时处理订单查询参数
+    window.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+
+        if (tab === 'orders') {
+            setTimeout(function() {
+                const ordersCard = document.querySelector('.card-header h5:contains("订单管理")')?.closest('.card');
+                if (ordersCard) {
+                    ordersCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
+        }
+
+        // 如果有订单查询关键词，高亮显示
+        const orderKeyword = urlParams.get('orderKeyword');
+        if (orderKeyword) {
+            highlightOrderSearchResults(orderKeyword);
+        }
+    });
+
+    // 高亮搜索结果（可选功能）
+    function highlightOrderSearchResults(keyword) {
+        if (!keyword) return;
+
+        const elements = document.querySelectorAll('.border.rounded .row');
+        elements.forEach(element => {
+            const text = element.textContent.toLowerCase();
+            if (text.includes(keyword.toLowerCase())) {
+                element.closest('.border.rounded').classList.add('border-primary', 'shadow-sm');
+                element.closest('.border.rounded').style.borderWidth = '2px';
+            }
+        });
+    }
+
+    // 快捷查询按钮（可选功能）
+    function quickSearch(status) {
+        const statusMap = {
+            'pending': 'WAIT_PAY',
+            'paid': 'PAID',
+            'shipped': 'SHIPPED'
+        };
+
+        if (statusMap[status]) {
+            document.querySelector('select[name="orderStatus"]').value = statusMap[status];
+            document.getElementById('orderSearchInput').value = '';
+            document.querySelector('form[onsubmit="validateOrderSearch()"]').submit();
+        }
+    }
+
+    // 订单搜索功能
+    function validateOrderSearch() {
+        const keyword = document.getElementById('orderSearchInput').value.trim();
+        const status = document.querySelector('select[name="orderStatus"]').value;
+
+        if (!keyword && !status) {
+            // 如果没有查询条件，提示用户
+            if (confirm('没有输入查询条件，将显示所有订单，确定吗？')) {
+                return true;
+            }
+            return false;
+        }
+
+        if (keyword && keyword.length > 50) {
+            alert('搜索关键词过长，请控制在50个字符以内');
+            return false;
+        }
+
+        return true;
+    }
+
+    // 添加快捷查询
+    function quickOrderSearch(status) {
+        document.querySelector('select[name="orderStatus"]').value = status;
+        document.getElementById('orderSearchInput').value = '';
+        document.getElementById('orderSearchForm').submit();
+    }
+
+    // 显示物流信息
+    function showTrackingInfo(orderNo, company, trackingNo) {
+        const modal = new bootstrap.Modal(document.getElementById('trackingModal'));
+        document.getElementById('modalOrderNo').textContent = orderNo;
+        document.getElementById('modalCompany').textContent = company || '未填写';
+        document.getElementById('modalTrackingNo').textContent = trackingNo || '未填写';
+
+        // 根据物流公司生成查询链接
+        if (trackingNo) {
+            let trackingLink = '#';
+            if (company.includes('顺丰')) {
+                trackingLink = `https://www.sf-express.com/cn/sc/dynamic_function/waybill/#search/bill-number/${trackingNo}`;
+            } else if (company.includes('中通')) {
+                trackingLink = `https://www.zto.com/trace/${trackingNo}`;
+            } else if (company.includes('圆通')) {
+                trackingLink = `https://www.yto.net.cn/track/trace.html?waybillNo=${trackingNo}`;
+            } else if (company.includes('申通')) {
+                trackingLink = `https://www.sto.cn/queryBill?billNo=${trackingNo}`;
+            }
+            document.getElementById('trackingLink').href = trackingLink;
+        }
+
+        modal.show();
+    }
+
+    // 查看订单详情
+    function viewOrderDetail(orderNo) {
+        window.open('order-detail.jsp?orderNo=' + orderNo, '_blank');
+    }
+
+    // 页面加载时处理
+    window.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+
+        // 如果有查询参数，自动滚动到订单部分
+        if (tab === 'orders' || urlParams.get('orderKeyword') || urlParams.get('orderStatus')) {
+            setTimeout(() => {
+                const ordersSection = document.querySelector('.card-header h5:contains("订单管理")')?.closest('.card');
+                if (ordersSection) {
+                    ordersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 300);
+        }
+
+        // 绑定表单验证
+        const orderSearchForm = document.getElementById('orderSearchForm');
+        if (orderSearchForm) {
+            orderSearchForm.onsubmit = validateOrderSearch;
+        }
     });
 </script>
 </body>
