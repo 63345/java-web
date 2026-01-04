@@ -415,8 +415,9 @@
             // 数量增减按钮
             document.querySelectorAll('.quantity-increase, .quantity-decrease').forEach(btn => {
                 btn.addEventListener('click', function() {
-                    const form = this.closest('.quantity-form');
-                    const input = form.querySelector('.quantity-input');
+                    const productId = this.dataset.productId;
+                    const price = parseFloat(this.dataset.price);
+                    const input = document.querySelector(`.quantity-input[data-product-id="${productId}"]`);
                     let quantity = parseInt(input.value) || 1;
                     
                     if (this.classList.contains('quantity-increase')) {
@@ -426,37 +427,48 @@
                     }
                     
                     input.value = quantity;
-                    updateSubtotal(form);
-                    form.submit();
+                    updateSubtotal(productId, price, quantity);
+                    updateTotal();
+                    
+                    // 提交更新到服务器
+                    updateCartQuantity(productId, quantity);
                 });
             });
 
-            // 数量输入框变化时更新小计
+            // 禁止输入框的上下箭头
             document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('wheel', function(e) {
+                    if (document.activeElement === this) {
+                        e.preventDefault();
+                    }
+                });
+                
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                    }
+                });
+                
+                // 输入框变化时更新
                 input.addEventListener('change', function() {
-                    const form = this.closest('.quantity-form');
+                    const productId = this.dataset.productId;
+                    const price = parseFloat(this.dataset.price);
                     let quantity = parseInt(this.value) || 1;
                     if (quantity < 1) quantity = 1;
                     this.value = quantity;
-                    updateSubtotal(form);
-                    form.submit();
+                    updateSubtotal(productId, price, quantity);
+                    updateTotal();
+                    updateCartQuantity(productId, quantity);
                 });
             });
 
             // 更新小计
-            function updateSubtotal(form) {
-                const productId = form.dataset.productId;
-                const price = parseFloat(form.dataset.price);
-                const quantity = parseInt(form.querySelector('.quantity-input').value) || 1;
+            function updateSubtotal(productId, price, quantity) {
                 const subtotal = price * quantity;
-                
                 const subtotalElement = document.querySelector(`.cart-item-subtotal[data-product-id="${productId}"]`);
                 if (subtotalElement) {
                     subtotalElement.textContent = subtotal.toFixed(2);
                 }
-                
-                // 更新总计
-                updateTotal();
             }
 
             // 更新总计
@@ -466,17 +478,35 @@
                     total += parseFloat(el.textContent) || 0;
                 });
                 
-                const totalElements = document.querySelectorAll('.summary-total-amount, .summary-item span:last-child');
-                totalElements.forEach(el => {
-                    if (el.classList.contains('summary-total-amount')) {
-                        el.textContent = total.toFixed(2);
-                    } else if (el.textContent.includes('¥')) {
-                        // 更新商品总价
-                        const parent = el.closest('.summary-item');
-                        if (parent && parent.querySelector('span:first-child').textContent.includes('商品总价')) {
-                            el.textContent = '¥' + total.toFixed(2);
-                        }
+                // 更新商品总价
+                const summaryItems = document.querySelectorAll('.summary-item');
+                summaryItems.forEach(item => {
+                    const label = item.querySelector('span:first-child');
+                    const value = item.querySelector('span:last-child');
+                    if (label && label.textContent.includes('商品总价') && value) {
+                        value.textContent = '¥' + total.toFixed(2);
                     }
+                });
+                
+                // 更新应付总额
+                const totalAmount = document.querySelector('.summary-total-amount');
+                if (totalAmount) {
+                    totalAmount.textContent = total.toFixed(2);
+                }
+            }
+
+            // 更新购物车数量到服务器
+            function updateCartQuantity(productId, quantity) {
+                const formData = new FormData();
+                formData.append('action', 'update');
+                formData.append('productId', productId);
+                formData.append('quantity', quantity);
+                
+                fetch('cart', {
+                    method: 'POST',
+                    body: formData
+                }).catch(err => {
+                    console.error('更新购物车失败:', err);
                 });
             }
         });
@@ -584,16 +614,21 @@
                                 </td>
                                 <td class="text-center">
                                     <div class="cart-item-quantity justify-content-center">
-                                        <form method="post" action="cart" class="d-inline quantity-form" data-product-id="${item.productId}" data-price="${item.productPrice}">
-                                            <input type="hidden" name="action" value="update">
-                                            <input type="hidden" name="productId" value="${item.productId}">
-                                            <div class="input-group" style="max-width: 120px; margin: 0 auto;">
-                                                <button type="button" class="btn btn-outline-secondary btn-sm quantity-decrease" style="border-radius: 20px 0 0 20px;">-</button>
-                                                <input type="number" name="quantity" class="form-control form-control-sm text-center quantity-input" 
-                                                       value="${item.quantity}" min="1" style="border-radius: 0;">
-                                                <button type="button" class="btn btn-outline-secondary btn-sm quantity-increase" style="border-radius: 0 20px 20px 0;">+</button>
-                                            </div>
-                                        </form>
+                                        <div class="input-group" style="max-width: 120px; margin: 0 auto;">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm quantity-decrease" 
+                                                    data-product-id="${item.productId}" 
+                                                    data-price="${item.productPrice}"
+                                                    style="border-radius: 20px 0 0 20px;">-</button>
+                                            <input type="number" class="form-control form-control-sm text-center quantity-input" 
+                                                   value="${item.quantity}" min="1" 
+                                                   data-product-id="${item.productId}"
+                                                   data-price="${item.productPrice}"
+                                                   style="border-radius: 0; -moz-appearance: textfield;">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm quantity-increase" 
+                                                    data-product-id="${item.productId}" 
+                                                    data-price="${item.productPrice}"
+                                                    style="border-radius: 0 20px 20px 0;">+</button>
+                                        </div>
                                     </div>
                                 </td>
                                 <td class="text-center">

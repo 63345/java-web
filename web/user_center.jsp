@@ -764,17 +764,37 @@
                             <span class="badge bg-success">${waitCommentCount}</span>
                         </c:if>
                     </a>
+                    <a href="user-center?status=COMMENTED" class="order-tab ${statusFilter == 'COMMENTED' ? 'active' : ''}">
+                        已评价
+                        <c:set var="commentedCount" value="0"/>
+                        <c:forEach var="order" items="${allOrders}">
+                            <c:if test="${order.status == 'COMMENTED'}">
+                                <c:set var="commentedCount" value="${commentedCount + 1}"/>
+                            </c:if>
+                        </c:forEach>
+                        <c:if test="${commentedCount > 0}">
+                            <span class="badge bg-success">${commentedCount}</span>
+                        </c:if>
+                    </a>
                 </div>
 
                 <c:if test="${empty orders}">
-                    <div class="empty-state">
-                        <i class="fas fa-shopping-bag"></i>
-                        <h5>暂无订单</h5>
-                        <p class="mb-4">您还没有下过订单，快去挑选心仪的商品吧</p>
-                        <a href="index.jsp" class="btn-start-shopping">
-                            <i class="fas fa-shopping-bag me-2"></i>去购物
-                        </a>
-                    </div>
+                    <c:if test="${empty statusFilter}">
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-bag"></i>
+                            <h5>暂无订单</h5>
+                            <p class="mb-4">您还没有下过订单，快去挑选心仪的商品吧</p>
+                            <a href="index.jsp" class="btn-start-shopping">
+                                <i class="fas fa-shopping-bag me-2"></i>去购物
+                            </a>
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty statusFilter}">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h5>暂无${statusFilter == 'WAIT_PAY' ? '待付款' : statusFilter == 'PAID' ? '待发货' : statusFilter == 'SHIPPED' ? '待收货' : statusFilter == 'RECEIVED' ? '待评价' : statusFilter == 'COMMENTED' ? '已评价' : ''}订单</h5>
+                        </div>
+                    </c:if>
                 </c:if>
 
                 <c:forEach var="order" items="${orders}">
@@ -832,7 +852,6 @@
                                     <div class="logistics-title">
                                         <i class="fas fa-truck"></i>物流信息
                                     </div>
-                                    <span class="logistics-status">${logisticsMap[order.id].status}</span>
                                 </div>
                                 <div class="logistics-details">
                                         ${logisticsMap[order.id].company} - ${logisticsMap[order.id].trackingNo}

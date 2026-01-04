@@ -46,7 +46,8 @@ public class UserCenterServlet extends HttpServlet {
                         if ("WAIT_PAY".equals(filter)) return "WAIT_PAY".equals(order.getStatus());
                         if ("PAID".equals(filter)) return "PAID".equals(order.getStatus());
                         if ("SHIPPED".equals(filter)) return "SHIPPED".equals(order.getStatus());
-                        if ("RECEIVED".equals(filter)) return "RECEIVED".equals(order.getStatus()) || "COMMENTED".equals(order.getStatus());
+                        if ("RECEIVED".equals(filter)) return "RECEIVED".equals(order.getStatus());
+                        if ("COMMENTED".equals(filter)) return "COMMENTED".equals(order.getStatus());
                         return true;
                     })
                     .collect(Collectors.toList());
