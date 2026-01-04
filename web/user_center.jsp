@@ -964,12 +964,12 @@
                             <i class="fas fa-clipboard-list me-2"></i>我的订单
                         </button>
                     </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="address-tab" data-bs-toggle="tab"
-                                data-bs-target="#address" type="button" role="tab" aria-controls="address" aria-selected="false">
-                            <i class="fas fa-map-marker-alt me-2"></i>收货地址
-                        </button>
-                    </li>
+<%--                    <li class="nav-item" role="presentation">--%>
+<%--                        <button class="nav-link" id="address-tab" data-bs-toggle="tab"--%>
+<%--                                data-bs-target="#address" type="button" role="tab" aria-controls="address" aria-selected="false">--%>
+<%--                            <i class="fas fa-map-marker-alt me-2"></i>收货地址--%>
+<%--                        </button>--%>
+<%--                    </li>--%>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="account-tab" data-bs-toggle="tab"
                                 data-bs-target="#account" type="button" role="tab" aria-controls="account" aria-selected="false">
@@ -1148,58 +1148,58 @@
                         </div>
                     </div>
 
-                    <!-- 收货地址管理选项卡 -->
-                    <div class="tab-pane fade" id="address" role="tabpanel" aria-labelledby="address-tab">
-                        <div class="address-section">
-                            <h5 class="section-title mb-4">
-                                <i class="fas fa-map-marker-alt"></i>收货地址管理
-                            </h5>
+<%--                    <!-- 收货地址管理选项卡 -->--%>
+<%--                    <div class="tab-pane fade" id="address" role="tabpanel" aria-labelledby="address-tab">--%>
+<%--                        <div class="address-section">--%>
+<%--                            <h5 class="section-title mb-4">--%>
+<%--                                <i class="fas fa-map-marker-alt"></i>收货地址管理--%>
+<%--                            </h5>--%>
 
-                            <!-- 地址列表 -->
-                            <c:if test="${empty addresses}">
-                                <div class="empty-state">
-                                    <i class="fas fa-map-marker-alt"></i>
-                                    <h5>暂无收货地址</h5>
-                                    <p class="mb-4">请添加您的收货地址，方便购物时配送</p>
-                                </div>
-                            </c:if>
+<%--                            <!-- 地址列表 -->--%>
+<%--                            <c:if test="${empty addresses}">--%>
+<%--                                <div class="empty-state">--%>
+<%--                                    <i class="fas fa-map-marker-alt"></i>--%>
+<%--                                    <h5>暂无收货地址</h5>--%>
+<%--                                    <p class="mb-4">请添加您的收货地址，方便购物时配送</p>--%>
+<%--                                </div>--%>
+<%--                            </c:if>--%>
 
-                            <c:forEach var="address" items="${addresses}">
-                                <div class="address-card ${address.isDefault ? 'active' : ''}">
-                                    <c:if test="${address.isDefault}">
-                                        <span class="default-badge">默认地址</span>
-                                    </c:if>
-                                    <div class="address-info">
-                                        <div class="recipient">
-                                                ${address.recipient}
-                                            <span class="text-muted ms-2">${address.phone}</span>
-                                        </div>
-                                        <div class="address">
-                                                ${address.province} ${address.city} ${address.district} ${address.detailAddress}
-                                        </div>
-                                        <div class="address-actions">
-                                            <button class="btn-address btn-edit" onclick="editAddress(${address.id})">
-                                                <i class="fas fa-edit me-1"></i>编辑
-                                            </button>
-                                            <button class="btn-address btn-delete" onclick="deleteAddress(${address.id})">
-                                                <i class="fas fa-trash me-1"></i>删除
-                                            </button>
-                                            <c:if test="${!address.isDefault}">
-                                                <button class="btn-address" onclick="setDefaultAddress(${address.id})">
-                                                    <i class="fas fa-star me-1"></i>设为默认
-                                                </button>
-                                            </c:if>
-                                        </div>
-                                    </div>
-                                </div>
-                            </c:forEach>
+<%--                            <c:forEach var="address" items="${addresses}">--%>
+<%--                                <div class="address-card ${address.isDefault ? 'active' : ''}">--%>
+<%--                                    <c:if test="${address.isDefault}">--%>
+<%--                                        <span class="default-badge">默认地址</span>--%>
+<%--                                    </c:if>--%>
+<%--                                    <div class="address-info">--%>
+<%--                                        <div class="recipient">--%>
+<%--                                                ${address.recipient}--%>
+<%--                                            <span class="text-muted ms-2">${address.phone}</span>--%>
+<%--                                        </div>--%>
+<%--                                        <div class="address">--%>
+<%--                                                ${address.province} ${address.city} ${address.district} ${address.detailAddress}--%>
+<%--                                        </div>--%>
+<%--                                        <div class="address-actions">--%>
+<%--                                            <button class="btn-address btn-edit" onclick="editAddress(${address.id})">--%>
+<%--                                                <i class="fas fa-edit me-1"></i>编辑--%>
+<%--                                            </button>--%>
+<%--                                            <button class="btn-address btn-delete" onclick="deleteAddress(${address.id})">--%>
+<%--                                                <i class="fas fa-trash me-1"></i>删除--%>
+<%--                                            </button>--%>
+<%--                                            <c:if test="${!address.isDefault}">--%>
+<%--                                                <button class="btn-address" onclick="setDefaultAddress(${address.id})">--%>
+<%--                                                    <i class="fas fa-star me-1"></i>设为默认--%>
+<%--                                                </button>--%>
+<%--                                            </c:if>--%>
+<%--                                        </div>--%>
+<%--                                    </div>--%>
+<%--                                </div>--%>
+<%--                            </c:forEach>--%>
 
-                            <!-- 添加新地址按钮 -->
-                            <button class="btn-add-address" data-bs-toggle="modal" data-bs-target="#addressModal">
-                                <i class="fas fa-plus-circle"></i>添加新地址
-                            </button>
-                        </div>
-                    </div>
+<%--                            <!-- 添加新地址按钮 -->--%>
+<%--                            <button class="btn-add-address" data-bs-toggle="modal" data-bs-target="#addressModal">--%>
+<%--                                <i class="fas fa-plus-circle"></i>添加新地址--%>
+<%--                            </button>--%>
+<%--                        </div>--%>
+<%--                    </div>--%>
 
                     <!-- 账户管理选项卡 -->
                     <div class="tab-pane fade" id="account" role="tabpanel" aria-labelledby="account-tab">
