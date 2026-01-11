@@ -4,9 +4,11 @@ import com.taobao.model.Evaluation;
 import com.taobao.model.Logistics;
 import com.taobao.model.Order;
 import com.taobao.model.OrderItem;
+import com.taobao.model.Product;
 import com.taobao.model.User;
 import com.taobao.service.EvaluationService;
 import com.taobao.service.OrderService;
+import com.taobao.service.ProductService;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -25,6 +27,7 @@ public class UserCenterServlet extends HttpServlet {
 
     private final OrderService orderService = new OrderService();
     private final EvaluationService evaluationService = new EvaluationService();
+    private final ProductService productService = new ProductService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -59,6 +62,7 @@ public class UserCenterServlet extends HttpServlet {
         Map<Long, Logistics> logisticsMap = new HashMap<>();
         Map<Long, List<OrderItem>> orderItemsMap = new HashMap<>();
         Map<String, Map<Long, Evaluation>> evaluationMap = new HashMap<>(); // orderNo -> productId -> Evaluation
+        Map<Long, Product> productMap = new HashMap<>(); // productId -> Product
         
         for (Order order : orders) {
             Logistics logistics = orderService.getLogistics(order.getId());
@@ -66,9 +70,16 @@ public class UserCenterServlet extends HttpServlet {
             List<OrderItem> orderItems = orderService.getOrderItems(order.getId());
             orderItemsMap.put(order.getId(), orderItems);
             
-            // 获取每个商品的评价信息
+            // 获取每个商品的评价信息和商品信息
             Map<Long, Evaluation> productEvalMap = new HashMap<>();
             for (OrderItem item : orderItems) {
+                                // 获取商品信息
+                Product product = productService.getById(item.getProductId());
+                if (product != null) {
+                    productMap.put(item.getProductId(), product);
+                }
+                
+                // 获取评价信息
                 List<Evaluation> evals = evaluationService.listProductEvaluations(item.getProductId());
                 for (Evaluation eval : evals) {
                     if (eval.getOrderId().equals(order.getId()) && eval.getCustomerId().equals(currentUser.getId())) {
@@ -84,6 +95,7 @@ public class UserCenterServlet extends HttpServlet {
         req.setAttribute("logisticsMap", logisticsMap);
         req.setAttribute("orderItemsMap", orderItemsMap);
         req.setAttribute("evaluationMap", evaluationMap);
+        req.setAttribute("productMap", productMap);
         req.setAttribute("statusFilter", statusFilter);
         req.getRequestDispatcher("/user_center.jsp").forward(req, resp);
     }

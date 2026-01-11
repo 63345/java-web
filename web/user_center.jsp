@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ page import="com.taobao.model.User" %>
 <%
     User currentUser = (User) session.getAttribute("currentUser");
@@ -745,6 +746,136 @@
             background: rgba(255, 68, 0, 0.05);
         }
 
+                /* 订单项列表样式 */
+                .order-items {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .order-items-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .order-items-title i {
+            color: var(--primary-color);
+            margin-right: 8px;
+        }
+
+        .order-item-row {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            background: #fafafa;
+            transition: var(--transition);
+        }
+
+        .order-item-row:hover {
+            background: var(--white);
+            box-shadow: var(--shadow-light);
+        }
+
+        .order-item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: var(--radius);
+            background: #f0f0f0;
+            margin-right: 15px;
+        }
+
+        .order-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .order-item-name {
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        .order-item-meta {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        .order-item-price {
+            color: var(--primary-color);
+            font-weight: 600;
+            min-width: 80px;
+            text-align: right;
+            margin-right: 15px;
+        }
+
+        .order-item-price:before {
+            content: "¥";
+            font-size: 0.9em;
+            margin-right: 2px;
+        }
+
+        .order-item-quantity {
+            color: var(--text-light);
+            min-width: 60px;
+            text-align: center;
+            margin-right: 15px;
+        }
+
+        .order-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .order-item-action-btn {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .order-item-action-btn i {
+            margin-right: 5px;
+        }
+
+        .btn-evaluate {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-evaluate:hover {
+            background: var(--primary-light);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 68, 0, 0.2);
+        }
+
+        .btn-view-evaluation {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-view-evaluation:hover {
+            background: #1976D2;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
+        }
+
         .btn-start-shopping {
             background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
             color: white;
@@ -1118,6 +1249,53 @@
                                             <span class="detail-value">${order.address}</span>
                                         </div>
                                     </div>
+
+                                                                        <!-- 订单项列表 -->
+                                    <c:set var="items" value="${orderItemsMap[order.id]}"/>
+                                    <c:if test="${not empty items}">
+                                        <div class="order-items">
+                                            <h6 class="order-items-title">
+                                                <i class="fas fa-box"></i>订单商品
+                                            </h6>
+                                            <c:forEach var="item" items="${items}">
+                                                <div class="order-item-row">
+                                                    <c:set var="product" value="${productMap[item.productId]}"/>
+                                                    <c:set var="imageUrl" value="${product != null ? product.mainImage : ''}"/>
+                                                    <c:if test="${empty imageUrl or (imageUrl != '' and (fn:contains(imageUrl, 'via.placeholder.com') or fn:contains(imageUrl, '300x300.png')))}">
+                                                        <c:set var="imageUrl" value="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjZTllY2VmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzk5OTk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=="/>
+                                                    </c:if>
+                                                    <img src="${imageUrl}" class="order-item-image" alt="${item.productName}"
+                                                         onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjZTllY2VmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzk5OTk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==';">
+                                                    <div class="order-item-info">
+                                                        <div class="order-item-name">${item.productName}</div>
+                                                        <div class="order-item-meta">商品ID: ${item.productId}</div>
+                                                    </div>
+                                                    <div class="order-item-price">${item.productPrice}</div>
+                                                    <div class="order-item-quantity">× ${item.quantity}</div>
+                                                    <div class="order-item-actions">
+                                                        <c:set var="productEvalMap" value="${evaluationMap[order.orderNo]}"/>
+                                                        <c:set var="evaluation" value="${productEvalMap != null ? productEvalMap[item.productId] : null}"/>
+                                                        <c:choose>
+                                                            <c:when test="${evaluation != null}">
+                                                                <!-- 已评价，显示查看评价按钮 -->
+                                                                <a href="evaluation?action=view&orderNo=${order.orderNo}&productId=${item.productId}" 
+                                                                   class="order-item-action-btn btn-view-evaluation">
+                                                                    <i class="fas fa-eye"></i>查看评价
+                                                                </a>
+                                                            </c:when>
+                                                            <c:when test="${order.status == 'RECEIVED' or order.status == 'COMMENTED'}">
+                                                                <!-- 未评价且订单状态为已收货或已评价，显示去评价按钮 -->
+                                                                <a href="evaluation?orderNo=${order.orderNo}" 
+                                                                   class="order-item-action-btn btn-evaluate">
+                                                                    <i class="fas fa-star"></i>去评价
+                                                                </a>
+                                                            </c:when>
+                                                        </c:choose>
+                                                    </div>
+                                                </div>
+                                            </c:forEach>
+                                        </div>
+                                    </c:if>
 
                                     <!-- 订单操作按钮 -->
                                     <div class="order-actions">
